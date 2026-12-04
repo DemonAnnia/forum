@@ -1,5 +1,5 @@
 /* Офлайн-кэш: после первого открытия сайт работает даже без интернета в холле */
-const CACHE = "imi-quest-v11";
+const CACHE = "imi-quest-v12";
 const ASSETS = [
   "./", "index.html", "css/style.css",
   "js/config.js", "js/maps.js", "js/tasks.js", "js/app.js",

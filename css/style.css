@@ -278,6 +278,9 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 .toast span{flex:1}
 .toast-btn{border:0;border-radius:10px;background:var(--teal);color:#fff;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer;min-height:40px}
 .toast-x{border:0;background:none;color:inherit;opacity:.7;font-size:1em;cursor:pointer;min-width:36px;min-height:40px}
-.burger.ping{animation:ping 1.2s ease-out 3}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(42,169,162,.7)}100%{box-shadow:0 0 0 14px rgba(42,169,162,0)}}
+.burger.ping{animation:ping .8s ease-in-out 3}
+@keyframes ping{0%,100%{box-shadow:0 0 0 0 rgba(42,169,162,0);background:var(--card)}
+  45%{box-shadow:0 0 0 8px rgba(42,169,162,.45);background:var(--teal)}}
+.burger.ping span{animation:pingbar .8s ease-in-out 3}
+@keyframes pingbar{45%{background:#fff}}
 @media (prefers-reduced-motion: reduce){.toast{transition:none}.burger.ping{animation:none}}

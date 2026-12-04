@@ -112,10 +112,19 @@ function renderStart(){
 }
 
 function pill(parent,x,y,text,opts={}){
-  const g=el("g",{},parent); const fs=opts.fs||30, padX=18, w=text.length*fs*0.55+padX*2, h=fs+16;
-  el("rect",{x:x-w/2+3,y:y-h/2+4,width:w,height:h,rx:6,fill:"rgba(60,40,15,.28)"},g);
-  el("rect",{x:x-w/2,y:y-h/2,width:w,height:h,rx:6,fill:opts.bg||"var(--parch)",stroke:opts.bg?"var(--parch)":"var(--ink)","stroke-width":opts.bg?3:2.5},g);
-  txt(g,x,y+1,text,{"font-size":fs,"font-weight":700,fill:opts.fg||"var(--ink)"}); return g;
+  const g=el("g",{},parent); const fs=opts.fs||30, padX=fs*0.75, h=fs+18;
+  const sh=el("rect",{rx:6,fill:"rgba(60,40,15,.28)"},g);
+  const bg=el("rect",{rx:6,fill:opts.bg||"var(--parch)",stroke:opts.bg?"var(--parch)":"var(--ink)","stroke-width":opts.bg?3:2.5},g);
+  const t=txt(g,x,y+1,text,{"font-size":fs,"font-weight":700,fill:opts.fg||"var(--ink)"});
+  // ширину считаем по реальному тексту: шрифты на телефонах разные
+  let tw=0; try{ tw=t.getComputedTextLength(); }catch(e){}
+  if (!tw) tw=text.length*fs*0.62;
+  const w=tw+padX*2;
+  // не даём табличке вылезти за край карты
+  const vb=(parent.ownerSVGElement||parent).viewBox; const W=vb&&vb.baseVal?vb.baseVal.width:0;
+  if (W){ const nx=Math.min(Math.max(x, w/2+10), W-w/2-10); if (nx!==x){ t.setAttribute("x",nx); x=nx; } }
+  for (const [r,dx,dy] of [[sh,3,4],[bg,0,0]]){ r.setAttribute("x",x-w/2+dx); r.setAttribute("y",y-h/2+dy); r.setAttribute("width",w); r.setAttribute("height",h); }
+  return g;
 }
 function medal(parent,x,y,r,opts={}){
   const g=el("g",{},parent);
@@ -156,7 +165,7 @@ function renderHub(){
     const [x,y]=HUB.isl[b.key], [px,py]=HUB.labels[b.key], st=S.blocks[b.key], d=blockDone(b.key);
     const g=el("g",{class:"node","aria-label":b.title},svg);
     el("circle",{cx:x,cy:y,r:190,class:"hit"},g);          // весь остров кликабелен
-    const text = d ? `✓ ${b.title}` : st ? `${b.title} · ${solvedCount(b.key)}/${st.solved.length}` : b.title;
+    const text = d ? b.title : st ? `${b.title} · ${solvedCount(b.key)}/${st.solved.length}` : b.title;
     pill(g,px,py,text,{fs:28*kl,fg:d?"var(--sage)":"var(--ink)"});
     keyActivate(g,()=>go({screen:"block",block:b.key}));
   }
@@ -330,7 +339,7 @@ function showHint(text){
   let t=document.getElementById("toast");
   if (!t){ t=document.createElement("div"); t.id="toast"; t.className="toast"; t.setAttribute("role","status"); document.body.appendChild(t); }
   t.innerHTML=`<span>${esc(text)}</span><button class="toast-btn" id="toastOpen">Открыть</button><button class="toast-x" id="toastX" aria-label="Скрыть">✕</button>`;
-  t.classList.add("show"); menuBtn.classList.add("ping");
+  t.classList.add("show"); menuBtn.classList.remove("ping"); void menuBtn.offsetWidth; menuBtn.classList.add("ping");
   const hide=()=>{ t.classList.remove("show"); menuBtn.classList.remove("ping"); };
   document.getElementById("toastOpen").onclick=()=>{ hide(); openMenu(); };
   document.getElementById("toastX").onclick=hide;
