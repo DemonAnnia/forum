@@ -368,14 +368,21 @@ function renderDrawer(){
   const started = !!S.name, done = BLOCKS.filter(b=>blockDone(b.key)).length;
   const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";
   document.getElementById("drawerBody").innerHTML = `
-    ${started ? `<div class="dr-sec"><div class="dr-who"><b>${esc(S.name)}</b><small>Пройдено островов: ${done} из 3</small></div>
+    ${started ? `<div class="dr-sec"><div class="dr-who"><span class="dr-ava">${esc(S.name.trim()[0]||"?").toUpperCase()}</span>
+        <div><b>${esc(S.name)}</b><div class="dr-bar">${BLOCKS.map(b=>`<i class="${blockDone(b.key)?"done":S.blocks[b.key]?"on":""}"></i>`).join("")}</div>
+        <small>Островов пройдено: ${done} из 3</small></div></div>
       <button class="dr-item" data-go="hub"><span>🗺</span>Карта</button>
       ${BLOCKS.map(b=>{ const st=S.blocks[b.key], d=blockDone(b.key);
         return `<button class="dr-item" data-go="${b.key}"><span class="dr-ic${d?" done":""}">${d?"✓":esc(b.ico)}</span>${b.title}<small>${d?"пройден":st?`${solvedCount(b.key)}/${st.solved.length}`:""}</small></button>`; }).join("")}
     </div>` : ""}
     <div class="dr-sec"><h3>Как это работает</h3>
-      <p class="small">Пройди три острова в любом порядке. На каждом выбери тропу: <i class="dot hard"></i>1 сложная, <i class="dot mid"></i>2 средние или <i class="dot easy"></i>3 лёгкие задачи. Потом покажи финальный экран волонтёру на стойке ИМИ — и получи штамп.</p>
-      <p class="small muted">Остров можно бросить на середине и вернуться позже — прогресс сохранится.</p></div>
+      <ol class="dr-how">
+        <li><span class="n">1</span><div><b>Выбери остров</b><small>любой, порядок не важен</small></div></li>
+        <li><span class="n">2</span><div><b>Выбери тропу</b><div class="chips"><span class="chip-t hard">1 сложная</span><span class="chip-t mid">2 средние</span><span class="chip-t easy">3 лёгкие</span></div></div></li>
+        <li><span class="n">3</span><div><b>Пройди все 3 острова</b><small>покажи финальный экран волонтёру — получи штамп</small></div></li>
+      </ol>
+      <div class="dr-tip">💡 Остров можно отложить и вернуться — прогресс сохранится</div>
+    </div>
     <div class="dr-sec"><h3>ИМИ МПГУ</h3>
       ${CONFIG.links.map(l=>`<a class="dr-item" href="${l.url}" target="_blank" rel="noopener"><span>↗</span>${esc(l.title)}<small>${esc(l.sub)}</small></a>`).join("")}</div>
     <div class="dr-sec">
