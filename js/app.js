@@ -89,7 +89,6 @@ function renderStart(){
     <div class="hero-text">
       <span class="kicker">СТАНЦИЯ ИМИ · ШТАМП ДЛЯ ПРИЗА</span>
       <h1>Три острова — один штамп</h1>
-      <p>≈ 15 минут · логика и смекалка, без формул</p>
     </div>
   </section>
   <section class="card">
@@ -150,18 +149,20 @@ function renderHub(){
   const box=document.getElementById("map");
   const svg = el("svg",{viewBox:`0 0 ${HUB.w} ${HUB.h}`,"aria-label":"Карта квеста",class:"mapfont"}, box);
   el("image",{href:IMG.hub,x:0,y:0,width:HUB.w,height:HUB.h},svg);
-  const k = mapScale(box, HUB.w);
-  const [sx,sy]=HUB.summit;
-  medal(svg,sx,sy+38*k,32*k,{text:"🔒",fs:26*k});
-  if (k<1.3) pill(svg,sx+140,sy+38,"Штамп",{fs:28});
+  const k = Math.min(mapScale(box, HUB.w), 1.6), kl = Math.min(k, 1.3);
+  // замок вершины — в море рядом с горой, сам пьедестал не закрываем
+  const [lx,ly]=HUB.lock;
+  medal(svg,lx,ly,26*k,{text:"🔒",fs:22*k});
+  if (k<1.3) pill(svg,lx,ly+26*k+26,"Штамп",{fs:24});
   for (const b of BLOCKS){
-    const [x,y]=HUB.isl[b.key], st=S.blocks[b.key], d=blockDone(b.key);
+    const [x,y]=HUB.isl[b.key], [px,py]=HUB.pins[b.key], st=S.blocks[b.key], d=blockDone(b.key);
     const g=el("g",{class:"node","aria-label":b.title},svg);
-    el("circle",{cx:x,cy:y,r:150,class:"hit"},g);
-    const R=46*k, my=y-40-28*k, C=2*Math.PI*R, frac = st ? solvedCount(b.key)/st.solved.length : 0;
-    medal(g,x,my,R,{text:d?"✓":b.ico,fs:(b.ico.length>1&&!d?28:40)*k,fill:d?"var(--sage)":"var(--parch)",fg:d?"#fff":"var(--ink)",sw:6*Math.min(k,1.4)});
-    if (frac>0 && !d) el("circle",{cx:x,cy:my,r:R,fill:"none",stroke:"var(--sage)","stroke-width":8*k,"stroke-linecap":"round","stroke-dasharray":C,"stroke-dashoffset":C*(1-frac),transform:`rotate(-90 ${x} ${my})`},g);
-    pill(g,x,y+6+12*(k-1),b.title,{fs:32*Math.min(k,1.45)});
+    el("circle",{cx:x,cy:y,r:190,class:"hit"},g);          // весь остров кликабелен
+    el("circle",{cx:px,cy:py,r:60*k,class:"hit"},g);
+    const R=30*k, C=2*Math.PI*R, frac = st ? solvedCount(b.key)/st.solved.length : 0;
+    medal(g,px,py,R,{text:d?"✓":b.ico,fs:(b.ico.length>1&&!d?20:28)*k,fill:d?"var(--sage)":"var(--parch)",fg:d?"#fff":"var(--ink)",sw:5*kl});
+    if (frac>0 && !d) el("circle",{cx:px,cy:py,r:R,fill:"none",stroke:"var(--sage)","stroke-width":6*k,"stroke-linecap":"round","stroke-dasharray":C,"stroke-dashoffset":C*(1-frac),transform:`rotate(-90 ${px} ${py})`},g);
+    pill(g,px,py+R+22*kl+6,b.title,{fs:24*kl});
     keyActivate(g,()=>go({screen:"block",block:b.key}));
   }
 }
@@ -185,30 +186,31 @@ function renderBlock(bk){
   const box=document.getElementById("map");
   const svg = el("svg",{viewBox:"0 0 1200 896","aria-label":"Тропы острова",class:"mapfont"}, box);
   el("image",{href:IMG[bk],x:0,y:0,width:1200,height:896},svg);
-  const k = mapScale(box, 1200), kl = Math.min(k,1.25);
+  const k = Math.min(mapScale(box, 1200), 1.55), kl = Math.min(k,1.25);
   for (const pk of ["easy","mid","hard"]){
-    const P=PATHS[pk], chosen=st&&st.path===pk, dim=st&&!chosen;
+    const P=PATHS[pk], chosen=st&&st.path===pk, dim=false;
+    if (st && !chosen) continue;   // выбрана тропа — остальные не показываем
     const pts=[M.entry,...M[pk],M.goal];
     const d="M"+pts.map(p=>p.join(" ")).join(" L ");
     const g=el("g",{opacity:dim?0.22:1},svg);
-    el("path",{d,fill:"none",stroke:"rgba(246,234,208,.55)","stroke-width":13*kl,"stroke-linecap":"round","stroke-linejoin":"round"},g);
-    el("path",{d,fill:"none",stroke:`var(--t-${pk})`,"stroke-width":6*kl,"stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":`${16*kl} ${12*kl}`},g);
+    el("path",{d,fill:"none",stroke:"rgba(246,234,208,.45)","stroke-width":9*kl,"stroke-linecap":"round","stroke-linejoin":"round"},g);
+    el("path",{d,fill:"none",stroke:`var(--t-${pk})`,"stroke-width":4.5*kl,"stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":`${14*kl} ${11*kl}`},g);
     const hit=el("path",{d,fill:"none",stroke:"transparent","stroke-width":70,style:"cursor:pointer"},g);
     M[pk+"Stops"].forEach((pi,j)=>{
       const [x,y]=M[pk][pi];
       const sg=el("g",{},g);
       el("circle",{cx:x,cy:y,r:60*k,class:"hit"},sg);
-      if (chosen && j===idx) el("circle",{cx:x,cy:y,r:36*k,class:"pulse-ring",stroke:"var(--gold)"},sg);
-      const solved = chosen && st.solved[j], R0 = (pk==="hard"?40:33)*k;
-      medal(sg,x,y,R0,{text:solved?"✓":String(j+1),fs:(pk==="hard"?36:30)*k,fill:solved?`var(--t-${pk})`:"var(--parch)",fg:solved?"#fff":`var(--t-${pk})`,sw:(chosen&&j===idx?8:6)*Math.min(k,1.4)});
+      if (chosen && j===idx) el("circle",{cx:x,cy:y,r:28*k,class:"pulse-ring",stroke:"var(--gold)"},sg);
+      const solved = chosen && st.solved[j], R0 = (pk==="hard"?30:25)*k;
+      medal(sg,x,y,R0,{text:solved?"✓":String(j+1),fs:(pk==="hard"?28:23)*k,fill:solved?`var(--t-${pk})`:"var(--parch)",fg:solved?"#fff":`var(--t-${pk})`,sw:(chosen&&j===idx?8:6)*Math.min(k,1.4)});
       if (choose) keyActivate(sg,()=>choosePath(bk,pk));
     });
-    if (k<1.3){ const lp=M.labels[pk]; const lab=pill(g, lp[0], lp[1], P.label, {fs:30,fg:`var(--t-${pk})`});
+    if (choose && k<1.3){ const lp=M.labels[pk]; const lab=pill(g, lp[0], lp[1], P.label, {fs:26,fg:`var(--t-${pk})`});
       if (choose) keyActivate(lab,()=>choosePath(bk,pk)); }
     if (choose) hit.addEventListener("click",()=>choosePath(bk,pk));
   }
-  medal(svg,M.entry[0],M.entry[1],24*kl,{text:"▲",fs:20*kl});
-  medal(svg,M.goal[0],M.goal[1],30*kl,{text:"★",fs:34*kl,fill:"var(--gold)",fg:"#fff"});
+  medal(svg,M.entry[0],M.entry[1],18*kl,{text:"▲",fs:15*kl,sw:4});
+  medal(svg,M.goal[0],M.goal[1],22*kl,{text:"★",fs:24*kl,fill:"var(--gold)",fg:"#fff",sw:4});
   if (st) return renderTask(bk, st, idx, b);
   const opts = [
     ["hard","1 сложная","одна задача — подумать подольше"],
