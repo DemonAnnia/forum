@@ -80,7 +80,21 @@ function renderProgress(scr){
 }
 /* Масштаб меток на карте: на узком экране метки крупнее, чтобы попадать пальцем */
 function mapScale(box, base){ const w=box.clientWidth||base; return Math.max(1, Math.min(1.9, base/ w * 0.62)); }
-function go(view){ S.view=view; save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+function go(view, push=true){
+  S.view=view; save();
+  try{ if (push) history.pushState({v:view},""); }catch(e){}
+  render(); window.scrollTo({top:0,behavior:"smooth"});
+}
+/* Кнопка «Назад» телефона: возвращаемся по экранам квеста, а не выходим с сайта */
+try{ history.replaceState({v:S.view},""); }catch(e){}
+window.addEventListener("popstate", e=>{
+  if (drawer.classList.contains("open")){            // сначала просто закрываем меню
+    closeMenu(); try{ history.pushState({v:S.view},""); }catch(_){} return;
+  }
+  let v = e.state && e.state.v;
+  if (!v || (v.screen==="start" && S.name)) v={screen:"hub"};   // на ввод имени назад не возвращаем
+  S.view=v; save(); render(); window.scrollTo(0,0);
+});
 
 function renderStart(){
   app.innerHTML = `
@@ -398,7 +412,7 @@ function renderDrawer(openHow=false){
   if (started){
     document.getElementById("drReset").onclick=()=>document.getElementById("drResetBox").classList.remove("hidden");
     document.getElementById("resetNo").onclick=()=>document.getElementById("drResetBox").classList.add("hidden");
-    document.getElementById("resetYes").onclick=()=>{ S=fresh(); safeDel(STORE); closeMenu(); render(); window.scrollTo(0,0); };
+    document.getElementById("resetYes").onclick=()=>{ S=fresh(); safeDel(STORE); closeMenu(); try{ history.replaceState({v:S.view},""); }catch(e){} render(); window.scrollTo(0,0); };
   }
 }
 
