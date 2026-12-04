@@ -114,7 +114,7 @@ function renderStart(){
 function pill(parent,x,y,text,opts={}){
   const g=el("g",{},parent); const fs=opts.fs||30, padX=18, w=text.length*fs*0.55+padX*2, h=fs+16;
   el("rect",{x:x-w/2+3,y:y-h/2+4,width:w,height:h,rx:6,fill:"rgba(60,40,15,.28)"},g);
-  el("rect",{x:x-w/2,y:y-h/2,width:w,height:h,rx:6,fill:"var(--parch)",stroke:"var(--ink)","stroke-width":2.5},g);
+  el("rect",{x:x-w/2,y:y-h/2,width:w,height:h,rx:6,fill:opts.bg||"var(--parch)",stroke:opts.bg?"var(--parch)":"var(--ink)","stroke-width":opts.bg?3:2.5},g);
   txt(g,x,y+1,text,{"font-size":fs,"font-weight":700,fill:opts.fg||"var(--ink)"}); return g;
 }
 function medal(parent,x,y,r,opts={}){
@@ -188,19 +188,19 @@ function renderBlock(bk){
     const pts=[M.entry,...M[pk],M.goal];
     const d="M"+pts.map(p=>p.join(" ")).join(" L ");
     const g=el("g",{opacity:dim?0.22:1},svg);
-    el("path",{d,fill:"none",stroke:"rgba(246,234,208,.45)","stroke-width":9*kl,"stroke-linecap":"round","stroke-linejoin":"round"},g);
-    el("path",{d,fill:"none",stroke:`var(--t-${pk})`,"stroke-width":4.5*kl,"stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":`${14*kl} ${11*kl}`},g);
+    el("path",{d,fill:"none",stroke:"rgba(255,250,235,.9)","stroke-width":13*kl,"stroke-linecap":"round","stroke-linejoin":"round"},g);
+    el("path",{d,fill:"none",stroke:`var(--t-${pk})`,"stroke-width":7*kl,"stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":`${22*kl} ${10*kl}`},g);
     const hit=el("path",{d,fill:"none",stroke:"transparent","stroke-width":70,style:"cursor:pointer"},g);
     M[pk+"Stops"].forEach((pi,j)=>{
       const [x,y]=M[pk][pi];
       const sg=el("g",{},g);
       el("circle",{cx:x,cy:y,r:60*k,class:"hit"},sg);
-      if (chosen && j===idx) el("circle",{cx:x,cy:y,r:28*k,class:"pulse-ring",stroke:"var(--gold)"},sg);
-      const solved = chosen && st.solved[j], R0 = (pk==="hard"?30:25)*k;
-      medal(sg,x,y,R0,{text:solved?"✓":String(j+1),fs:(pk==="hard"?28:23)*k,fill:solved?`var(--t-${pk})`:"var(--parch)",fg:solved?"#fff":`var(--t-${pk})`,sw:(chosen&&j===idx?8:6)*Math.min(k,1.4)});
+      if (chosen && j===idx) el("circle",{cx:x,cy:y,r:32*k,class:"pulse-ring",stroke:"var(--gold)"},sg);
+      const solved = chosen && st.solved[j], R0 = (pk==="hard"?34:29)*k, cur = chosen && j===idx;
+      medal(sg,x,y,R0,{text:solved?"✓":String(j+1),fs:(pk==="hard"?32:27)*k,fill:cur?"#fff":`var(--t-${pk})`,fg:cur?`var(--t-${pk})`:"#fff",sw:(chosen&&j===idx?8:6)*Math.min(k,1.4)});
       if (choose) keyActivate(sg,()=>choosePath(bk,pk));
     });
-    if (choose && k<1.3){ const lp=M.labels[pk]; const lab=pill(g, lp[0], lp[1], P.label, {fs:26,fg:`var(--t-${pk})`});
+    if (choose && k<1.3){ const lp=M.labels[pk]; const lab=pill(g, lp[0], lp[1], P.label, {fs:28,fg:"#fff",bg:`var(--t-${pk})`});
       if (choose) keyActivate(lab,()=>choosePath(bk,pk)); }
     if (choose) hit.addEventListener("click",()=>choosePath(bk,pk));
   }
@@ -212,7 +212,7 @@ function renderBlock(bk){
     ["mid","2 средние","две задачи среднего уровня"],
     ["easy","3 лёгкие","три быстрые задачи"]];
   document.getElementById("taskArea").innerHTML = `<section class="card compact">
-    <h2>Выбери тропу</h2><p class="muted small">Все тропы ≈ 6 минут. Передумаешь — тропу можно сменить.</p>
+    <h2>Выбери тропу</h2>
     <div class="paths">${opts.map(([pk,l,sub])=>`<button class="pathbtn ${pk}" data-p="${pk}"><span class="pb-n">${PATHS[pk].n}</span><span class="pb-t"><b>${l.split(" ")[1]}</b><small>${sub}</small></span><span aria-hidden="true">→</span></button>`).join("")}</div>
   </section>`;
   document.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>choosePath(bk,x.dataset.p));
