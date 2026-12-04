@@ -166,7 +166,7 @@ function renderHub(){
     const g=el("g",{class:"node","aria-label":b.title},svg);
     el("circle",{cx:x,cy:y,r:190,class:"hit"},g);          // весь остров кликабелен
     const text = d ? b.title : st ? `${b.title} · ${solvedCount(b.key)}/${st.solved.length}` : b.title;
-    pill(g,px,py,text,{fs:28*kl,fg:d?"var(--sage)":"var(--ink)"});
+    pill(g,px,py,text,d?{fs:28*kl,fg:"#fff",bg:"var(--sage)"}:{fs:28*kl});
     keyActivate(g,()=>go({screen:"block",block:b.key}));
   }
 }
