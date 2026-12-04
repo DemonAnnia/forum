@@ -61,6 +61,7 @@ function render(){
   renderProgress(scr);
   // «Начать заново» — только на карте и финале (чтобы не нажать случайно во время задачи)
   closeMenu();
+  if (scr==="hub" || (scr==="block" && !S.blocks[S.view.block])) maybeHint();
   if (scr==="final") return renderFinal();
   if (scr==="start") return renderStart();
   if (scr==="block") return renderBlock(S.view.block);
@@ -309,6 +310,33 @@ function renderFinal(){
   tick(); timers.push(setInterval(tick,1000));
 }
 
+/* ---------- подсказки про меню: всплывают время от времени ---------- */
+const HINTS = [
+  "Каналы ИМИ — поступление, студсовет, СТЭМ — в меню ☰",
+  "Забыл правила? Они в меню ☰",
+  "Застрял? Остров можно отложить и вернуться позже — всё сохранится",
+  "Через меню ☰ можно быстро перейти на любой остров",
+  "В меню ☰ есть тёмная тема"
+];
+const HINT_EVERY = 75*1000;   // не чаще раза в 75 секунд
+function maybeHint(){
+  const now=Date.now(), last=+(safeGet("imi_hint_t")||0);
+  if (now-last < HINT_EVERY) return;
+  const i=+(safeGet("imi_hint_i")||0) % HINTS.length;
+  safeSet("imi_hint_t",String(now)); safeSet("imi_hint_i",String(i+1));
+  setTimeout(()=>showHint(HINTS[i]), 1200);
+}
+function showHint(text){
+  let t=document.getElementById("toast");
+  if (!t){ t=document.createElement("div"); t.id="toast"; t.className="toast"; t.setAttribute("role","status"); document.body.appendChild(t); }
+  t.innerHTML=`<span>${esc(text)}</span><button class="toast-btn" id="toastOpen">Открыть</button><button class="toast-x" id="toastX" aria-label="Скрыть">✕</button>`;
+  t.classList.add("show"); menuBtn.classList.add("ping");
+  const hide=()=>{ t.classList.remove("show"); menuBtn.classList.remove("ping"); };
+  document.getElementById("toastOpen").onclick=()=>{ hide(); openMenu(); };
+  document.getElementById("toastX").onclick=hide;
+  clearTimeout(showHint._t); showHint._t=setTimeout(hide,6500);
+}
+
 /* ---------- боковое меню (бургер) ---------- */
 const drawer=document.getElementById("drawer"), scrim=document.getElementById("scrim"), menuBtn=document.getElementById("menuBtn");
 function openMenu(){
@@ -331,7 +359,11 @@ function renderDrawer(){
   const started = !!S.name, done = BLOCKS.filter(b=>blockDone(b.key)).length;
   const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";
   document.getElementById("drawerBody").innerHTML = `
-    ${started ? `<div class="dr-sec"><div class="dr-who"><b>${esc(S.name)}</b><small>Пройдено островов: ${done} из 3</small></div></div>` : ""}
+    ${started ? `<div class="dr-sec"><div class="dr-who"><b>${esc(S.name)}</b><small>Пройдено островов: ${done} из 3</small></div>
+      <button class="dr-item" data-go="hub"><span>🗺</span>Карта</button>
+      ${BLOCKS.map(b=>{ const st=S.blocks[b.key], d=blockDone(b.key);
+        return `<button class="dr-item" data-go="${b.key}"><span class="dr-ic${d?" done":""}">${d?"✓":esc(b.ico)}</span>${b.title}<small>${d?"пройден":st?`${solvedCount(b.key)}/${st.solved.length}`:""}</small></button>`; }).join("")}
+    </div>` : ""}
     <div class="dr-sec"><h3>Как это работает</h3>
       <p class="small">Пройди три острова в любом порядке. На каждом выбери тропу: <i class="dot hard"></i>1 сложная, <i class="dot mid"></i>2 средние или <i class="dot easy"></i>3 лёгкие задачи. Потом покажи финальный экран волонтёру на стойке ИМИ — и получи штамп.</p>
       <p class="small muted">Остров можно бросить на середине и вернуться позже — прогресс сохранится.</p></div>
@@ -343,6 +375,8 @@ function renderDrawer(){
       <div id="drResetBox" class="confirm hidden"><p class="small">Сбросить весь прогресс на этом телефоне?</p>
         <div class="row"><button class="btn" id="resetYes">Да, сбросить</button><button class="btn secondary" id="resetNo">Отмена</button></div></div>` : ""}
     </div>`;
+  drawer.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{ const g=x.dataset.go; closeMenu();
+    go(g==="hub"?{screen:"hub"}:{screen:"block",block:g}); });
   document.getElementById("drTheme").onclick=()=>{ toggleTheme(); renderDrawer(); };
   if (started){
     document.getElementById("drReset").onclick=()=>document.getElementById("drResetBox").classList.remove("hidden");
