@@ -341,15 +341,15 @@ function showHint(text){
   t.innerHTML=`<span>${esc(text)}</span><button class="toast-btn" id="toastOpen">Открыть</button><button class="toast-x" id="toastX" aria-label="Скрыть">✕</button>`;
   t.classList.add("show"); menuBtn.classList.remove("ping"); void menuBtn.offsetWidth; menuBtn.classList.add("ping");
   const hide=()=>{ t.classList.remove("show"); menuBtn.classList.remove("ping"); };
-  document.getElementById("toastOpen").onclick=()=>{ hide(); openMenu(); };
+  document.getElementById("toastOpen").onclick=()=>{ hide(); openMenu(/правил/.test(text)); };
   document.getElementById("toastX").onclick=hide;
   clearTimeout(showHint._t); showHint._t=setTimeout(hide,6500);
 }
 
 /* ---------- боковое меню (бургер) ---------- */
 const drawer=document.getElementById("drawer"), scrim=document.getElementById("scrim"), menuBtn=document.getElementById("menuBtn");
-function openMenu(){
-  renderDrawer();
+function openMenu(openHow=false){
+  renderDrawer(openHow);
   drawer.classList.add("open"); drawer.removeAttribute("inert"); drawer.setAttribute("aria-hidden","false");
   scrim.classList.remove("hidden"); requestAnimationFrame(()=>scrim.classList.add("show"));
   menuBtn.setAttribute("aria-expanded","true"); document.getElementById("menuClose").focus();
@@ -360,11 +360,11 @@ function closeMenu(){
   scrim.classList.remove("show"); setTimeout(()=>scrim.classList.add("hidden"),250);
   menuBtn.setAttribute("aria-expanded","false");
 }
-menuBtn.onclick=openMenu; scrim.onclick=closeMenu;
+menuBtn.onclick=()=>openMenu(!S.name); scrim.onclick=closeMenu;
 document.getElementById("menuClose").onclick=()=>{ closeMenu(); menuBtn.focus(); };
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMenu(); });
 
-function renderDrawer(){
+function renderDrawer(openHow=false){
   const started = !!S.name, done = BLOCKS.filter(b=>blockDone(b.key)).length;
   const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";
   document.getElementById("drawerBody").innerHTML = `
@@ -375,25 +375,26 @@ function renderDrawer(){
       ${BLOCKS.map(b=>{ const st=S.blocks[b.key], d=blockDone(b.key);
         return `<button class="dr-item" data-go="${b.key}"><span class="dr-ic${d?" done":""}">${d?"✓":esc(b.ico)}</span>${b.title}<small>${d?"пройден":st?`${solvedCount(b.key)}/${st.solved.length}`:""}</small></button>`; }).join("")}
     </div>` : ""}
-    <div class="dr-sec"><h3>Как это работает</h3>
+    <details class="dr-sec dr-det" id="drHow"${openHow?" open":""}><summary><h3>Как это работает</h3></summary>
       <ol class="dr-how">
         <li><span class="n">1</span><div><b>Выбери остров</b><small>любой, порядок не важен</small></div></li>
         <li><span class="n">2</span><div><b>Выбери тропу</b><div class="chips"><span class="chip-t hard">1 сложная</span><span class="chip-t mid">2 средние</span><span class="chip-t easy">3 лёгкие</span></div></div></li>
         <li><span class="n">3</span><div><b>Пройди все 3 острова</b><small>покажи финальный экран волонтёру — получи штамп</small></div></li>
       </ol>
       <div class="dr-tip">💡 Остров можно отложить и вернуться — прогресс сохранится</div>
-    </div>
+    </details>
     <div class="dr-sec"><h3>ИМИ МПГУ</h3>
-      ${CONFIG.links.map(l=>`<a class="dr-item" href="${l.url}" target="_blank" rel="noopener"><span>↗</span>${esc(l.title)}<small>${esc(l.sub)}</small></a>`).join("")}</div>
-    <div class="dr-sec">
-      <button class="dr-item" id="drTheme"><span>${dark?"☀️":"🌙"}</span>${dark?"Светлая тема":"Тёмная тема"}</button>
-      ${started ? `<button class="dr-item danger" id="drReset"><span>↺</span>Начать заново</button>
-      <div id="drResetBox" class="confirm hidden"><p class="small">Сбросить весь прогресс на этом телефоне?</p>
-        <div class="row"><button class="btn" id="resetYes">Да, сбросить</button><button class="btn secondary" id="resetNo">Отмена</button></div></div>` : ""}
+      <div class="dr-links">${CONFIG.links.map((l,k)=>`<a class="dr-link${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener"><b>${esc(l.title)}</b><small>${l.sub==="Telegram"?"TG":"VK"}</small></a>`).join("")}</div></div>
+    <div class="dr-sec dr-row">
+      <button class="dr-mini" id="drTheme">${dark?"☀️ Светлая":"🌙 Тёмная"}</button>
+      ${started ? `<button class="dr-mini danger" id="drReset">↺ Заново</button>` : ""}
+    </div>
+    ${started ? `<div id="drResetBox" class="confirm hidden"><p class="small">Сбросить весь прогресс на этом телефоне?</p>
+      <div class="row"><button class="btn" id="resetYes">Да, сбросить</button><button class="btn secondary" id="resetNo">Отмена</button></div></div>` : ""}
     </div>`;
   drawer.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{ const g=x.dataset.go; closeMenu();
     go(g==="hub"?{screen:"hub"}:{screen:"block",block:g}); });
-  document.getElementById("drTheme").onclick=()=>{ toggleTheme(); renderDrawer(); };
+  document.getElementById("drTheme").onclick=()=>{ toggleTheme(); renderDrawer(document.getElementById("drHow").open); };
   if (started){
     document.getElementById("drReset").onclick=()=>document.getElementById("drResetBox").classList.remove("hidden");
     document.getElementById("resetNo").onclick=()=>document.getElementById("drResetBox").classList.add("hidden");
