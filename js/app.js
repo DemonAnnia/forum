@@ -331,11 +331,7 @@ function renderDrawer(){
   const started = !!S.name, done = BLOCKS.filter(b=>blockDone(b.key)).length;
   const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";
   document.getElementById("drawerBody").innerHTML = `
-    ${started ? `<div class="dr-sec"><div class="dr-who"><b>${esc(S.name)}</b><small>Пройдено островов: ${done} из 3</small></div>
-      <button class="dr-item" data-go="hub"><span>🗺</span>Карта</button>
-      ${BLOCKS.map(b=>{ const st=S.blocks[b.key], d=blockDone(b.key);
-        return `<button class="dr-item" data-go="${b.key}"><span class="dr-ic${d?" done":""}">${d?"✓":esc(b.ico)}</span>${b.title}<small>${d?"пройден":st?`${solvedCount(b.key)}/${st.solved.length}`:""}</small></button>`; }).join("")}
-    </div>` : ""}
+    ${started ? `<div class="dr-sec"><div class="dr-who"><b>${esc(S.name)}</b><small>Пройдено островов: ${done} из 3</small></div></div>` : ""}
     <div class="dr-sec"><h3>Как это работает</h3>
       <p class="small">Пройди три острова в любом порядке. На каждом выбери тропу: <i class="dot hard"></i>1 сложная, <i class="dot mid"></i>2 средние или <i class="dot easy"></i>3 лёгкие задачи. Потом покажи финальный экран волонтёру на стойке ИМИ — и получи штамп.</p>
       <p class="small muted">Остров можно бросить на середине и вернуться позже — прогресс сохранится.</p></div>
@@ -347,8 +343,6 @@ function renderDrawer(){
       <div id="drResetBox" class="confirm hidden"><p class="small">Сбросить весь прогресс на этом телефоне?</p>
         <div class="row"><button class="btn" id="resetYes">Да, сбросить</button><button class="btn secondary" id="resetNo">Отмена</button></div></div>` : ""}
     </div>`;
-  drawer.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{ const g=x.dataset.go; closeMenu();
-    go(g==="hub"?{screen:"hub"}:{screen:"block",block:g}); });
   document.getElementById("drTheme").onclick=()=>{ toggleTheme(); renderDrawer(); };
   if (started){
     document.getElementById("drReset").onclick=()=>document.getElementById("drResetBox").classList.remove("hidden");

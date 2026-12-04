@@ -247,9 +247,9 @@ body[data-screen="start"] .wrap, body[data-screen="final"] .wrap{max-width:780px
 .burger span{display:block;width:18px;height:2px;border-radius:2px;background:var(--text)}
 .scrim{position:fixed;inset:0;background:rgba(5,12,22,.45);opacity:0;transition:opacity .25s;z-index:40}
 .scrim.show{opacity:1}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(86vw,360px);background:var(--card);border-left:1px solid var(--border);
-  z-index:50;transform:translateX(105%);transition:transform .25s ease;overflow-y:auto;
-  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 20px);box-shadow:-10px 0 30px rgba(0,0,0,.15)}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(86vw,360px);background:var(--card);border-right:1px solid var(--border);
+  z-index:50;transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto;
+  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 20px);box-shadow:10px 0 30px rgba(0,0,0,.15)}
 .drawer.open{transform:none}
 @media (prefers-reduced-motion: reduce){.drawer,.scrim{transition:none}}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
@@ -267,3 +267,5 @@ body[data-screen="start"] .wrap, body[data-screen="final"] .wrap{max-width:780px
   border:2px solid var(--gold);font-weight:800;font-size:.75em;font-family:Georgia,"PT Serif",serif}
 .dr-item.danger{color:var(--bad)}
 .dr-ic.done{background:var(--sage);color:#fff}
+
+header{justify-content:flex-start} header .hdr-right{margin-left:auto}
