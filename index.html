@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2b619a">
+<meta name="description" content="Квест станции Института математики и информатики МПГУ">
 <title>Квест ИМИ МПГУ</title>
 <link rel="icon" href="img/logo-imi.webp">
 <link rel="stylesheet" href="css/style.css">
@@ -16,10 +18,11 @@
       <div class="chip"><img src="img/logo-mpgu.webp" alt="Логотип МПГУ"></div>
       <div class="brand-text">Квест ИМИ<small>Институт математики и информатики МПГУ</small></div>
     </div>
-    <button class="icon-btn" id="themeBtn" aria-label="Сменить тему">🌓</button>
+    <div class="hdr-right"><div class="prog hidden" id="prog"></div>
+    <button class="icon-btn" id="themeBtn" aria-label="Сменить тему">🌓</button></div>
   </header>
   <main id="app"></main>
-  <div class="footer-actions"><button class="btn ghost small" style="width:auto" id="resetBtn">Начать заново</button></div>
+  <div class="footer-actions hidden" id="footer"><button class="linkbtn" id="resetBtn">Начать заново</button></div>
   <div id="resetConfirm" class="confirm hidden">
     <p>Сбросить весь прогресс на этом устройстве?</p>
     <div class="row"><button class="btn" id="resetYes">Да, сбросить</button><button class="btn secondary" id="resetNo">Отмена</button></div>

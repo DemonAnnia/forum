@@ -53,32 +53,58 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 let timers = [];
 function render(){
   timers.forEach(clearInterval); timers=[];
-  if (allDone()){ if(!S.finishedAt){ S.finishedAt=Date.now(); save(); } return renderFinal(); }
-  if (!S.name || S.view.screen==="start") return renderStart();
-  if (S.view.screen==="block") return renderBlock(S.view.block);
+  let scr;
+  if (allDone()){ if(!S.finishedAt){ S.finishedAt=Date.now(); save(); } scr="final"; }
+  else if (!S.name || S.view.screen==="start") scr="start";
+  else scr = S.view.screen==="block" ? "block" : "hub";
+  document.body.dataset.screen = scr;
+  renderProgress(scr);
+  // «Начать заново» — только на карте и финале (чтобы не нажать случайно во время задачи)
+  document.getElementById("footer").classList.toggle("hidden", !(scr==="hub"||scr==="final"));
+  document.getElementById("resetConfirm").classList.add("hidden");
+  if (scr==="final") return renderFinal();
+  if (scr==="start") return renderStart();
+  if (scr==="block") return renderBlock(S.view.block);
   return renderHub();
 }
+/* Прогресс по островам в шапке: три кружка + «1/3» */
+function renderProgress(scr){
+  const el_=document.getElementById("prog");
+  if (scr==="start"){ el_.classList.add("hidden"); return; }
+  el_.classList.remove("hidden");
+  const done=BLOCKS.filter(b=>blockDone(b.key)).length;
+  el_.innerHTML = BLOCKS.map(b=>{ const d=blockDone(b.key), on=!!S.blocks[b.key];
+      return `<i class="${d?"done":on?"on":""}" title="${b.title}">${d?"✓":esc(b.ico)}</i>`; }).join("") +
+    `<b>${done}/3</b>`;
+  el_.setAttribute("aria-label",`Пройдено островов: ${done} из 3`);
+}
+/* Масштаб меток на карте: на узком экране метки крупнее, чтобы попадать пальцем */
+function mapScale(box, base){ const w=box.clientWidth||base; return Math.max(1, Math.min(1.9, base/ w * 0.62)); }
 function go(view){ S.view=view; save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
 
 function renderStart(){
   app.innerHTML = `
-  <section class="card" style="padding:0;overflow:hidden"><img class="cover" src="${IMG.cover}" alt="Карта трёх островов"></section>
-  <section class="card">
-    <span class="kicker">КАРЬЕРНЫЙ ФОРУМ · СТАНЦИЯ ИМИ</span>
-    <h1>Три острова — один штамп</h1>
-    <p>На карте три острова: <b>Математика</b>, <b>Информатика</b> и <b>Логика</b>. К каждому ведут три тропы — выбирай свою:</p>
-    <div class="legend">
-      <span><i style="background:var(--hard)"></i>1 сложная задача</span>
-      <span><i style="background:var(--mid)"></i>2 средние</span>
-      <span><i style="background:var(--easy)"></i>3 лёгкие</span>
+  <section class="card hero-card">
+    <img class="cover" src="${IMG.cover}" alt="">
+    <div class="hero-text">
+      <span class="kicker">СТАНЦИЯ ИМИ · ШТАМП ДЛЯ ПРИЗА</span>
+      <h1>Три острова — один штамп</h1>
+      <p>≈ 15 минут · логика и смекалка, без формул</p>
     </div>
-    <p class="muted" style="margin-top:12px">Пройди все три острова — и вершина со штампом откроется. Около 15–20 минут. Нужны логика и смекалка, а не формулы.</p>
   </section>
   <section class="card">
-    <label for="nm"><h2>Как тебя зовут?</h2></label>
-    <input type="text" id="nm" maxlength="40" autocomplete="given-name" placeholder="Имя" value="${esc(S.name)}">
+    <label for="nm"><h2 style="margin-bottom:.4em">Как тебя зовут?</h2></label>
+    <input type="text" id="nm" maxlength="40" autocomplete="given-name" enterkeyhint="go" placeholder="Имя" value="${esc(S.name)}">
     <div id="nmErr" class="msg bad hidden">Введи имя — его увидит волонтёр, когда будет ставить штамп.</div>
-    <div style="margin-top:14px"><button class="btn" id="goBtn">Открыть карту</button></div>
+    <div style="margin-top:12px"><button class="btn big" id="goBtn">Поехали →</button></div>
+  </section>
+  <section class="card how">
+    <h2>Как это работает</h2>
+    <ol class="steps3">
+      <li><span class="ic">🗺</span><div><b>Три острова</b><small>Математика, Информатика, Логика — в любом порядке</small></div></li>
+      <li><span class="ic">🥾</span><div><b>На каждом выбираешь тропу</b><small><i class="dot hard"></i>1 сложная · <i class="dot mid"></i>2 средние · <i class="dot easy"></i>3 лёгкие</small></div></li>
+      <li><span class="ic">⭐</span><div><b>Прошёл все три — покажи экран</b><small>волонтёру на стойке ИМИ и получи штамп</small></div></li>
+    </ol>
   </section>`;
   const nm=document.getElementById("nm"), err=document.getElementById("nmErr");
   nm.oninput=()=>err.classList.add("hidden");
@@ -101,32 +127,41 @@ function medal(parent,x,y,r,opts={}){
   return g;
 }
 
-/* Общая карта: картинка архипелага + интерактивные метки */
+/* Общая карта: картинка архипелага + метки + крупные кнопки островов под картой */
 function renderHub(){
   const done = BLOCKS.filter(b=>blockDone(b.key)).length;
+  const left = 3-done;
   app.innerHTML = `
-    <section class="card"><h1>${esc(S.name)}, вот твоя карта</h1>
-    <p class="muted">Островов пройдено: <b>${done} из 3</b>. Нажми на любой остров — порядок не важен. Когда пройдёшь все три, откроется вершина со штампом.</p></section>
-    <div class="map pic" id="map"></div>`;
-  const svg = el("svg",{viewBox:`0 0 ${HUB.w} ${HUB.h}`,"aria-label":"Карта квеста",class:"mapfont"}, document.getElementById("map"));
+    <section class="card compact"><h1>Привет, ${esc(S.name)}!</h1>
+    <p class="muted">${done===0 ? "Выбирай любой остров — порядок не важен." : `Осталось ${left} ${left===1?"остров":"острова"} до штампа. Так держать!`}</p></section>
+    <div class="layout">
+      <div class="map pic" id="map"></div>
+      <div class="isl-list">${BLOCKS.map(b=>{
+        const st=S.blocks[b.key], d=blockDone(b.key);
+        const status = d ? "пройден" : st ? `${PATHS[st.path].label} · решено ${solvedCount(b.key)} из ${st.solved.length}` : "3 тропы на выбор";
+        return `<button class="isl${d?" done":st?" on":""}" data-b="${b.key}">
+          <span class="isl-ic">${d?"✓":esc(b.ico)}</span>
+          <span class="isl-t"><b>${b.title}</b><small>${status}</small></span>
+          <span class="isl-go" aria-hidden="true">${d?"":"→"}</span></button>`; }).join("")}
+        <div class="isl summit-row"><span class="isl-ic">🔒</span><span class="isl-t"><b>Вершина со штампом</b><small>откроется после трёх островов</small></span></div>
+      </div>
+    </div>`;
+  app.querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>go({screen:"block",block:x.dataset.b}));
+  const box=document.getElementById("map");
+  const svg = el("svg",{viewBox:`0 0 ${HUB.w} ${HUB.h}`,"aria-label":"Карта квеста",class:"mapfont"}, box);
   el("image",{href:IMG.hub,x:0,y:0,width:HUB.w,height:HUB.h},svg);
-  // вершина
-  const [sx,sy]=HUB.summit, open=done===3;
-  medal(svg,sx,sy+38,32,{text:open?"★":"🔒",fs:open?36:26,fill:open?"var(--gold)":"var(--parch)",fg:open?"#fff":"var(--ink)"});
-  pill(svg,sx+140,sy+38,open?"Штамп открыт!":"Штамп",{fs:28});
-  // старт
-  pill(svg,HUB.start[0]+110,HUB.start[1]-8,"Старт",{fs:24});
-  // острова
+  const k = mapScale(box, HUB.w);
+  const [sx,sy]=HUB.summit;
+  medal(svg,sx,sy+38*k,32*k,{text:"🔒",fs:26*k});
+  if (k<1.3) pill(svg,sx+140,sy+38,"Штамп",{fs:28});
   for (const b of BLOCKS){
     const [x,y]=HUB.isl[b.key], st=S.blocks[b.key], d=blockDone(b.key);
     const g=el("g",{class:"node","aria-label":b.title},svg);
     el("circle",{cx:x,cy:y,r:150,class:"hit"},g);
-    const C=2*Math.PI*46, frac = st ? solvedCount(b.key)/st.solved.length : 0;
-    medal(g,x,y-68,46,{text:d?"✓":b.ico,fs:b.ico.length>1&&!d?28:40,fill:d?"var(--sage)":"var(--parch)",fg:d?"#fff":"var(--ink)"});
-    if (frac>0 && !d) el("circle",{cx:x,cy:y-68,r:46,fill:"none",stroke:"var(--sage)","stroke-width":7,"stroke-linecap":"round","stroke-dasharray":C,"stroke-dashoffset":C*(1-frac),transform:`rotate(-90 ${x} ${y-68})`},g);
-    pill(g,x,y+6,b.title,{fs:32});
-    const status = d ? "пройден ✓" : st ? `${PATHS[st.path].label}: ${solvedCount(b.key)}/${st.solved.length}` : "войти";
-    pill(g,x,y+56,status,{fs:22,fg:d?"var(--sage)":"var(--ink)"});
+    const R=46*k, my=y-40-28*k, C=2*Math.PI*R, frac = st ? solvedCount(b.key)/st.solved.length : 0;
+    medal(g,x,my,R,{text:d?"✓":b.ico,fs:(b.ico.length>1&&!d?28:40)*k,fill:d?"var(--sage)":"var(--parch)",fg:d?"#fff":"var(--ink)",sw:6*Math.min(k,1.4)});
+    if (frac>0 && !d) el("circle",{cx:x,cy:my,r:R,fill:"none",stroke:"var(--sage)","stroke-width":8*k,"stroke-linecap":"round","stroke-dasharray":C,"stroke-dashoffset":C*(1-frac),transform:`rotate(-90 ${x} ${my})`},g);
+    pill(g,x,y+6+12*(k-1),b.title,{fs:32*Math.min(k,1.45)});
     keyActivate(g,()=>go({screen:"block",block:b.key}));
   }
 }
@@ -137,63 +172,71 @@ function renderBlock(bk){
   const idx = st ? st.solved.findIndex(x=>!x) : -1;
   if (st && idx===-1){ go({screen:"hub"}); return; }
   const M = ISL[bk];
+  const choose = !st;
   app.innerHTML = `
-    <div class="row" style="margin-bottom:14px"><button class="btn ghost" style="flex:0 0 auto;width:auto" id="back">← Карта</button></div>
-    <section class="card"><h1>Остров «${b.title}»</h1>
-      <p class="muted">${st ? `Тропа <b>${PATHS[st.path].label}</b>. Каждая решённая задача открывает следующую остановку — карта ниже.` : "От входа к вершине ведут три тропы. Выбери свою — нажми на тропу на карте или на кнопку ниже. Все тропы ≈ 6 минут."}</p></section>
-    ${st?'<div id="taskArea"></div><div class="map pic" id="map"></div>':'<div class="map pic" id="map"></div><div id="taskArea"></div>'}`;
+    <div class="topbar"><button class="btn ghost back" id="back">← Карта</button>
+      <div class="where"><b>Остров «${b.title}»</b>${st?`<small>${PATHS[st.path].label} · задача ${idx+1} из ${st.solved.length}</small>`:"<small>выбери тропу</small>"}</div></div>
+    <div class="layout ${choose?"choose":"solve"}">
+      ${choose
+        ? `<div class="map pic" id="map"></div><div id="taskArea"></div>`
+        : `<div id="taskArea"></div><div class="map pic" id="map"></div>`}
+    </div>`;
   document.getElementById("back").onclick=()=>go({screen:"hub"});
-  const svg = el("svg",{viewBox:"0 0 1200 896","aria-label":"Тропы острова",class:"mapfont"}, document.getElementById("map"));
+  const box=document.getElementById("map");
+  const svg = el("svg",{viewBox:"0 0 1200 896","aria-label":"Тропы острова",class:"mapfont"}, box);
   el("image",{href:IMG[bk],x:0,y:0,width:1200,height:896},svg);
+  const k = mapScale(box, 1200), kl = Math.min(k,1.25);
   for (const pk of ["easy","mid","hard"]){
     const P=PATHS[pk], chosen=st&&st.path===pk, dim=st&&!chosen;
     const pts=[M.entry,...M[pk],M.goal];
     const d="M"+pts.map(p=>p.join(" ")).join(" L ");
     const g=el("g",{opacity:dim?0.22:1},svg);
-    el("path",{d,fill:"none",stroke:"rgba(246,234,208,.55)","stroke-width":13,"stroke-linecap":"round","stroke-linejoin":"round"},g);
-    el("path",{d,fill:"none",stroke:`var(--t-${pk})`,"stroke-width":6,"stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":"16 12"},g);
+    el("path",{d,fill:"none",stroke:"rgba(246,234,208,.55)","stroke-width":13*kl,"stroke-linecap":"round","stroke-linejoin":"round"},g);
+    el("path",{d,fill:"none",stroke:`var(--t-${pk})`,"stroke-width":6*kl,"stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":`${16*kl} ${12*kl}`},g);
     const hit=el("path",{d,fill:"none",stroke:"transparent","stroke-width":70,style:"cursor:pointer"},g);
-    M[pk+"Stops"].forEach((pi,k)=>{
+    M[pk+"Stops"].forEach((pi,j)=>{
       const [x,y]=M[pk][pi];
       const sg=el("g",{},g);
-      el("circle",{cx:x,cy:y,r:60,class:"hit"},sg);
-      if (chosen && k===idx) el("circle",{cx:x,cy:y,r:36,class:"pulse-ring",stroke:"var(--gold)"},sg);
-      const solved = chosen && st.solved[k], R0 = pk==="hard"?40:33;
-      medal(sg,x,y,R0,{text:solved?"✓":String(k+1),fs:pk==="hard"?36:30,fill:solved?`var(--t-${pk})`:"var(--parch)",fg:solved?"#fff":`var(--t-${pk})`,sw:chosen&&k===idx?8:6});
-      if (!st) keyActivate(sg,()=>choosePath(bk,pk));
+      el("circle",{cx:x,cy:y,r:60*k,class:"hit"},sg);
+      if (chosen && j===idx) el("circle",{cx:x,cy:y,r:36*k,class:"pulse-ring",stroke:"var(--gold)"},sg);
+      const solved = chosen && st.solved[j], R0 = (pk==="hard"?40:33)*k;
+      medal(sg,x,y,R0,{text:solved?"✓":String(j+1),fs:(pk==="hard"?36:30)*k,fill:solved?`var(--t-${pk})`:"var(--parch)",fg:solved?"#fff":`var(--t-${pk})`,sw:(chosen&&j===idx?8:6)*Math.min(k,1.4)});
+      if (choose) keyActivate(sg,()=>choosePath(bk,pk));
     });
-    // подпись у начала тропы
-    const lp = M.labels[pk];
-    const lab = pill(g, lp[0], lp[1], P.label, {fs:30,fg:`var(--t-${pk})`});
-    if (!st){ keyActivate(lab,()=>choosePath(bk,pk)); hit.addEventListener("click",()=>choosePath(bk,pk)); }
+    if (k<1.3){ const lp=M.labels[pk]; const lab=pill(g, lp[0], lp[1], P.label, {fs:30,fg:`var(--t-${pk})`});
+      if (choose) keyActivate(lab,()=>choosePath(bk,pk)); }
+    if (choose) hit.addEventListener("click",()=>choosePath(bk,pk));
   }
-  // вход и вершина
-  medal(svg,M.entry[0],M.entry[1],24,{text:"▲",fs:20});
-  medal(svg,M.goal[0],M.goal[1],30,{text:"★",fs:34,fill:"var(--gold)",fg:"#fff"});
-  if (st) renderTask(bk, st, idx, b);
-  else {
-    document.getElementById("taskArea").innerHTML = `<div class="row">
-      <button class="btn" style="background:var(--t-hard);color:#fff" data-p="hard">1 сложная</button>
-      <button class="btn" style="background:var(--t-mid);color:#fff" data-p="mid">2 средние</button>
-      <button class="btn" style="background:var(--t-easy);color:#fff" data-p="easy">3 лёгкие</button></div>`;
-    document.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>choosePath(bk,x.dataset.p));
-  }
+  medal(svg,M.entry[0],M.entry[1],24*kl,{text:"▲",fs:20*kl});
+  medal(svg,M.goal[0],M.goal[1],30*kl,{text:"★",fs:34*kl,fill:"var(--gold)",fg:"#fff"});
+  if (st) return renderTask(bk, st, idx, b);
+  const opts = [
+    ["hard","1 сложная","одна задача — подумать подольше"],
+    ["mid","2 средние","две задачи среднего уровня"],
+    ["easy","3 лёгкие","три быстрые задачи"]];
+  document.getElementById("taskArea").innerHTML = `<section class="card compact">
+    <h2>Выбери тропу</h2><p class="muted small">Все тропы ≈ 6 минут. Передумаешь — тропу можно сменить.</p>
+    <div class="paths">${opts.map(([pk,l,sub])=>`<button class="pathbtn ${pk}" data-p="${pk}"><span class="pb-n">${PATHS[pk].n}</span><span class="pb-t"><b>${l.split(" ")[1]}</b><small>${sub}</small></span><span aria-hidden="true">→</span></button>`).join("")}</div>
+  </section>`;
+  document.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>choosePath(bk,x.dataset.p));
 }
 
 function renderTask(bk, st, idx, b){
   const t = byId[st.tasks[idx]], wrong = st.wrong[idx];
+  const dots = st.solved.map((v,j)=>`<i class="${v?"done":j===idx?"cur":""} ${st.path}"></i>`).join("");
   document.getElementById("taskArea").innerHTML = `
-  <section class="card" id="taskCard">
-    <p class="small"><span class="tag ${st.path}">${PATHS[st.path].label}</span> <span class="muted">· остановка ${idx+1} из ${st.solved.length}</span></p>
+  <section class="card task" id="taskCard">
+    <div class="task-head"><span class="tag ${st.path}">${PATHS[st.path].label}</span><span class="tdots">${dots}</span></div>
     <div class="task-q">${t.q}</div>
-    <input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ответ: число или слово" enterkeyhint="done">
-    <div style="margin-top:12px"><button class="btn" id="check">Проверить</button></div>
-    <div id="msg" class="msg hidden"></div>
+    <div class="answer-row">
+      <input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
+        inputmode="${t.n?"decimal":"text"}" placeholder="${t.n?"Ответ — число":"Ответ — одно слово"}" aria-label="Ответ">
+      <button class="btn" id="check">Проверить</button>
+    </div>
+    <div id="msg" class="msg hidden" role="status"></div>
     <div id="hint" class="hint ${wrong>=CONFIG.hintAfter?"":"hidden"}"><b>Подсказка:</b> ${t.h}</div>
-  </section>
-  <section class="card">
-    <button class="btn ghost" id="change">Сменить тропу</button>
-    <div id="changeBox" class="confirm hidden"><p>При смене тропы решённые задачи этого острова не сохранятся. Сменить?</p>
+    <div class="task-foot"><button class="linkbtn" id="change">Сменить тропу</button></div>
+    <div id="changeBox" class="confirm hidden"><p>Решённые задачи этого острова не сохранятся. Сменить тропу?</p>
       <div class="row"><button class="btn" id="chYes">Да, сменить</button><button class="btn secondary" id="chNo">Остаться</button></div></div>
   </section>`;
   const ans=document.getElementById("ans"), msg=document.getElementById("msg");
@@ -202,15 +245,19 @@ function renderTask(bk, st, idx, b){
     const v=ans.value.trim();
     if(!v){ msg.className="msg bad"; msg.textContent="Сначала введи ответ."; ans.focus(); return; }
     if (hash(norm(v))===t.k){
-      st.solved[idx]=true; save(); msg.className="msg ok";
-      msg.textContent = st.solved.every(Boolean) ? `Верно! Остров «${b.title}» пройден 🎉` : "Верно! Следующая остановка открыта ✨";
-      setTimeout(()=> st.solved.every(Boolean) ? go({screen:"hub"}) : render(), 900);
+      st.solved[idx]=true; save();
+      const last = st.solved.every(Boolean);
+      msg.className="msg ok"; msg.textContent = last ? `Верно! Остров «${b.title}» пройден 🎉` : "Верно! Следующая задача открыта ✨";
+      ans.disabled=true; document.getElementById("check").disabled=true;
+      burst(document.getElementById("taskCard")); try{ navigator.vibrate && navigator.vibrate(40); }catch(e){}
+      setTimeout(()=> last ? go({screen:"hub"}) : render(), last?1500:1000);
     } else {
       st.wrong[idx]++; save();
       const left=CONFIG.hintAfter-st.wrong[idx];
-      msg.className="msg bad"; msg.textContent = left>0 ? `Пока неверно. Попробуй ещё! (до подсказки: ${left})` : "Пока неверно. Загляни в подсказку ниже.";
+      msg.className="msg bad"; msg.textContent = left>0 ? `Пока неверно — попробуй ещё! До подсказки: ${left}` : "Пока неверно. Загляни в подсказку ниже 👇";
       if (st.wrong[idx]>=CONFIG.hintAfter) document.getElementById("hint").classList.remove("hidden");
       const c=document.getElementById("taskCard"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
+      ans.select();
     }
   };
   document.getElementById("check").onclick=check; ans.onkeydown=e=>{ if(e.key==="Enter") check(); };
@@ -219,10 +266,23 @@ function renderTask(bk, st, idx, b){
   document.getElementById("chYes").onclick=()=>{ delete S.blocks[bk]; save(); render(); };
 }
 
+/* Маленький салют из конфетти при верном ответе */
+function burst(host){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors=["var(--gold)","var(--teal)","var(--t-easy)","var(--t-mid)","var(--t-hard)"];
+  for (let i=0;i<22;i++){
+    const p=document.createElement("i"); p.className="spark";
+    const a=Math.random()*Math.PI*2, r=60+Math.random()*90;
+    p.style.cssText=`background:${colors[i%5]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-40}px`;
+    host.appendChild(p); setTimeout(()=>p.remove(),900);
+  }
+}
+
 function choosePath(bk, pk){
   const P=PATHS[pk];
   S.blocks[bk]={path:pk, tasks:pick(bk,pk,P.n), solved:Array(P.n).fill(false), wrong:Array(P.n).fill(0)};
   save(); render();
+if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -231,7 +291,7 @@ function renderFinal(){
   const fin=new Date(S.finishedAt), two=n=>String(n).padStart(2,"0");
   app.innerHTML = `
   <section class="card final" style="padding:0;overflow:hidden">
-    <svg class="summit-art" viewBox="0 0 1024 1024" role="img" aria-label="Золотая монета с логотипом ИМИ">
+    <svg class="summit-art" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Золотая монета с логотипом ИМИ">
       <defs><clipPath id="coinClip"><circle cx="514" cy="474" r="92"/></clipPath></defs>
       <image href="${IMG.fin}" x="0" y="0" width="1024" height="1024"/>
       <image href="${IMG.imi}" x="420" y="380" width="188" height="188" clip-path="url(#coinClip)" class="seal-img"/>
@@ -242,7 +302,8 @@ function renderFinal(){
       <div class="clock" id="clock"></div>
       <p class="muted">Все три острова пройдены в ${two(fin.getHours())}:${two(fin.getMinutes())}</p>
       ${CONFIG.bonusEnabled && allHard ? `<p><span class="tag hard">★ Все острова — по сложным тропам</span></p>` : ""}
-      <p><b>Покажи этот экран волонтёру на стойке ИМИ, чтобы получить штамп.</b></p>
+      <p class="show"><b>Покажи этот экран волонтёру на стойке ИМИ — и штамп твой!</b></p>
+      <p class="muted small">А потом — на следующую станцию 🏃</p>
     </div>
   </section>
   <section class="card"><h2>Оставайся на связи с ИМИ</h2>
@@ -258,3 +319,4 @@ document.getElementById("resetBtn").onclick=()=>rc.classList.remove("hidden");
 document.getElementById("resetNo").onclick=()=>rc.classList.add("hidden");
 document.getElementById("resetYes").onclick=()=>{ S=fresh(); safeDel(STORE); rc.classList.add("hidden"); render(); window.scrollTo(0,0); };
 render();
+if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});

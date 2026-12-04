@@ -44,7 +44,11 @@ def parse(path, block):
                 continue
             num, q, a, h = cells[:4]
             q = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", q)
-            out.append({"id": f"{block}-{num}", "level": level, "q": q, "h": h, "k": fnv(norm(a))})
+            na = norm(a)
+            t = {"id": f"{block}-{num}", "level": level, "q": q, "h": h, "k": fnv(na)}
+            if re.fullmatch(r"-?\d+(\.\d+)?", na):
+                t["n"] = 1  # ответ — число: на телефоне откроется цифровая клавиатура
+            out.append(t)
     return out
 
 def main():

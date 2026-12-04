@@ -145,3 +145,99 @@ svg text{font-family:inherit;fill:var(--text)}
 .lnk.main{background:var(--accent);color:var(--accent-text);border-color:transparent}
 .lnk.main small{color:inherit;opacity:.8}
 .footer-actions{margin-top:20px;display:flex;justify-content:center}
+
+/* ============================================================
+   v3: удобство на телефоне, прогресс, раскладка для широких экранов
+   ============================================================ */
+.hdr-right{display:flex;align-items:center;gap:8px}
+.prog{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px 10px 4px 5px;height:44px}
+.prog i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:.72em;
+  background:var(--parch);color:var(--ink);border:2px solid var(--gold);font-family:Georgia,"PT Serif",serif}
+.prog i.on{box-shadow:0 0 0 2px var(--teal)}
+.prog i.done{background:var(--sage);color:#fff}
+.prog b{margin-left:4px;font-size:.9em}
+@media (max-width:420px){ .brand-text small{display:none} .chip img{width:34px} .prog i{width:26px;height:26px} }
+body[data-screen="start"] .brand-text small{display:block}
+
+.card.compact{padding:clamp(12px,2.5vw,20px)}
+.card.compact h1{font-size:clamp(1.3em,3vw,1.8em);margin-bottom:.15em}
+.btn.big{min-height:58px;font-size:1.1em}
+.btn:disabled{opacity:.6;cursor:default}
+.linkbtn{background:none;border:0;color:var(--muted);font:inherit;font-size:.9em;text-decoration:underline;text-underline-offset:3px;padding:10px;cursor:pointer;min-height:44px}
+.footer-actions .linkbtn{font-size:.85em}
+
+/* старт */
+.hero-card{padding:0;overflow:hidden;position:relative}
+.hero-card .cover{width:100%;height:clamp(200px,42vh,420px);object-fit:cover;display:block}
+.hero-text{position:absolute;inset:auto 0 0 0;padding:clamp(14px,3vw,26px);padding-top:70px;color:#fff;
+  background:linear-gradient(to top,rgba(8,18,32,.92),rgba(8,18,32,.55) 60%,rgba(8,18,32,0))}
+.hero-text h1{color:#fff;margin:.2em 0 .1em}
+.hero-text p{margin:0;opacity:.9}
+.how h2{margin-bottom:.6em}
+.steps3{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+@media (min-width:760px){.steps3{grid-template-columns:repeat(3,1fr)}}
+.steps3 li{display:flex;gap:12px;align-items:flex-start}
+.steps3 .ic{font-size:1.5em;width:44px;height:44px;flex:none;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+.steps3 b{display:block} .steps3 small{color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}
+.dot.easy{background:var(--t-easy)} .dot.mid{background:var(--t-mid)} .dot.hard{background:var(--t-hard)}
+
+/* список островов под картой */
+.isl-list{display:grid;gap:10px;margin-bottom:16px}
+.isl{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--text);cursor:pointer;
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 16px;min-height:68px;box-shadow:var(--shadow)}
+.isl:active{transform:scale(.99)}
+.isl-ic{width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;
+  background:var(--parch);color:var(--ink);border:3px solid var(--gold);font-family:Georgia,"PT Serif",serif;font-size:1.05em}
+.isl.done .isl-ic{background:var(--sage);color:#fff}
+.isl.on{border-color:var(--teal)}
+.isl-t{flex:1;min-width:0} .isl-t b{display:block;font-size:1.05em} .isl-t small{color:var(--muted)}
+.isl-go{font-size:1.3em;color:var(--accent);font-weight:700}
+.isl.done{opacity:.85;cursor:default}
+.isl.summit-row{cursor:default;box-shadow:none;border-style:dashed;background:transparent}
+.isl.summit-row .isl-ic{font-size:1.1em}
+
+/* выбор тропы */
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.btn.back{width:auto;flex:none;min-height:44px;padding:8px 14px}
+.where b{display:block;line-height:1.2} .where small{color:var(--muted)}
+.paths{display:grid;gap:10px;margin-top:10px}
+.pathbtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:#fff;border:0;border-radius:16px;padding:12px 16px;min-height:66px;cursor:pointer}
+.pathbtn.hard{background:var(--t-hard)} .pathbtn.mid{background:var(--t-mid)} .pathbtn.easy{background:var(--t-easy)}
+.pb-n{width:42px;height:42px;flex:none;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3em}
+.pb-t{flex:1} .pb-t b{display:block;font-size:1.05em;text-transform:none} .pb-t small{opacity:.92}
+
+/* задача */
+.task{position:relative;overflow:hidden}
+.task-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.tdots{display:flex;gap:6px}
+.tdots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--border)}
+.tdots i.easy{border-color:var(--t-easy)} .tdots i.mid{border-color:var(--t-mid)} .tdots i.hard{border-color:var(--t-hard)}
+.tdots i.done.easy{background:var(--t-easy)} .tdots i.done.mid{background:var(--t-mid)} .tdots i.done.hard{background:var(--t-hard)}
+.tdots i.cur{box-shadow:0 0 0 3px var(--accent-soft)}
+.task-q{font-size:clamp(1.08em,1.2vw + .8em,1.3em);line-height:1.5}
+.answer-row{display:flex;gap:10px;flex-wrap:wrap}
+.answer-row input{flex:1 1 220px}
+.answer-row .btn{flex:1 1 140px;width:auto}
+.task-foot{display:flex;justify-content:center;margin-top:6px}
+.spark{position:absolute;left:50%;top:55%;width:9px;height:9px;border-radius:2px;pointer-events:none;animation:spark .9s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) rotate(300deg);opacity:0}}
+
+/* финал */
+.final .show{font-size:1.05em;background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin-top:10px}
+
+/* карты: не выше экрана */
+.map svg{max-height:78vh}
+
+/* широкие экраны: карта и панель рядом */
+@media (min-width:980px){
+  .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:18px;align-items:start}
+  .layout.solve{grid-template-columns:minmax(360px,1fr) minmax(0,1.3fr)}
+  .layout .map{position:sticky;top:12px;margin-bottom:0}
+  .wrap{max-width:1240px}
+}
+/* старт и финал — узкой колонкой даже на ноутбуке */
+body[data-screen="start"] .wrap, body[data-screen="final"] .wrap{max-width:780px}
+@media (max-width:420px){ .brand .chip:nth-child(2){display:none} }
+/* финал: картинка не выше половины экрана — имя и часы видны без прокрутки */
+.summit-art{width:100%;height:clamp(230px,44vh,500px)}
