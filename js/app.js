@@ -150,19 +150,14 @@ function renderHub(){
   const svg = el("svg",{viewBox:`0 0 ${HUB.w} ${HUB.h}`,"aria-label":"Карта квеста",class:"mapfont"}, box);
   el("image",{href:IMG.hub,x:0,y:0,width:HUB.w,height:HUB.h},svg);
   const k = Math.min(mapScale(box, HUB.w), 1.6), kl = Math.min(k, 1.3);
-  // замок вершины — в море рядом с горой, сам пьедестал не закрываем
-  const [lx,ly]=HUB.lock;
-  medal(svg,lx,ly,26*k,{text:"🔒",fs:22*k});
-  if (k<1.3) pill(svg,lx,ly+26*k+26,"Штамп",{fs:24});
+  // только подписи под островами — сами рисунки ничем не закрыты
+  pill(svg,HUB.lock[0],HUB.lock[1],"🔒 Штамп",{fs:24*kl});
   for (const b of BLOCKS){
-    const [x,y]=HUB.isl[b.key], [px,py]=HUB.pins[b.key], st=S.blocks[b.key], d=blockDone(b.key);
+    const [x,y]=HUB.isl[b.key], [px,py]=HUB.labels[b.key], st=S.blocks[b.key], d=blockDone(b.key);
     const g=el("g",{class:"node","aria-label":b.title},svg);
     el("circle",{cx:x,cy:y,r:190,class:"hit"},g);          // весь остров кликабелен
-    el("circle",{cx:px,cy:py,r:60*k,class:"hit"},g);
-    const R=30*k, C=2*Math.PI*R, frac = st ? solvedCount(b.key)/st.solved.length : 0;
-    medal(g,px,py,R,{text:d?"✓":b.ico,fs:(b.ico.length>1&&!d?20:28)*k,fill:d?"var(--sage)":"var(--parch)",fg:d?"#fff":"var(--ink)",sw:5*kl});
-    if (frac>0 && !d) el("circle",{cx:px,cy:py,r:R,fill:"none",stroke:"var(--sage)","stroke-width":6*k,"stroke-linecap":"round","stroke-dasharray":C,"stroke-dashoffset":C*(1-frac),transform:`rotate(-90 ${px} ${py})`},g);
-    pill(g,px,py+R+22*kl+6,b.title,{fs:24*kl});
+    const text = d ? `✓ ${b.title}` : st ? `${b.title} · ${solvedCount(b.key)}/${st.solved.length}` : b.title;
+    pill(g,px,py,text,{fs:28*kl,fg:d?"var(--sage)":"var(--ink)"});
     keyActivate(g,()=>go({screen:"block",block:b.key}));
   }
 }
