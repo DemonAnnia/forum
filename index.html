@@ -19,15 +19,15 @@
       <div class="brand-text">Квест ИМИ<small>Институт математики и информатики МПГУ</small></div>
     </div>
     <div class="hdr-right"><div class="prog hidden" id="prog"></div>
-    <button class="icon-btn" id="themeBtn" aria-label="Сменить тему">🌓</button></div>
+    <button class="icon-btn burger" id="menuBtn" aria-label="Меню" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button></div>
   </header>
   <main id="app"></main>
-  <div class="footer-actions hidden" id="footer"><button class="linkbtn" id="resetBtn">Начать заново</button></div>
-  <div id="resetConfirm" class="confirm hidden">
-    <p>Сбросить весь прогресс на этом устройстве?</p>
-    <div class="row"><button class="btn" id="resetYes">Да, сбросить</button><button class="btn secondary" id="resetNo">Отмена</button></div>
-  </div>
 </div>
+<div class="scrim hidden" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Меню" aria-hidden="true" inert>
+  <div class="drawer-head"><b>Меню</b><button class="icon-btn" id="menuClose" aria-label="Закрыть меню">✕</button></div>
+  <div id="drawerBody"></div>
+</aside>
 <script src="js/config.js"></script>
 <script src="js/maps.js"></script>
 <script src="js/tasks.js"></script>

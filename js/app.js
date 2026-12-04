@@ -12,10 +12,10 @@ function safeSet(k,v){ try{localStorage.setItem(k,v)}catch(e){} }
 function safeDel(k){ try{localStorage.removeItem(k)}catch(e){} }
 function applyTheme(t){ if(t) document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme(safeGet(THEME_KEY));
-document.getElementById("themeBtn").onclick = () => {
+function toggleTheme(){
   const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const next = cur==="dark" ? "light" : "dark"; applyTheme(next); safeSet(THEME_KEY,next);
-};
+}
 function fresh(){ return {name:"", blocks:{}, view:{screen:"start"}, finishedAt:null}; }
 let S; try{ S = JSON.parse(safeGet(STORE)) || fresh(); }catch(e){ S = fresh(); }
 function save(){ safeSet(STORE, JSON.stringify(S)); }
@@ -60,8 +60,7 @@ function render(){
   document.body.dataset.screen = scr;
   renderProgress(scr);
   // «Начать заново» — только на карте и финале (чтобы не нажать случайно во время задачи)
-  document.getElementById("footer").classList.toggle("hidden", !(scr==="hub"||scr==="final"));
-  document.getElementById("resetConfirm").classList.add("hidden");
+  closeMenu();
   if (scr==="final") return renderFinal();
   if (scr==="start") return renderStart();
   if (scr==="block") return renderBlock(S.view.block);
@@ -310,10 +309,53 @@ function renderFinal(){
   tick(); timers.push(setInterval(tick,1000));
 }
 
-/* ---------- сброс ---------- */
-const rc=document.getElementById("resetConfirm");
-document.getElementById("resetBtn").onclick=()=>rc.classList.remove("hidden");
-document.getElementById("resetNo").onclick=()=>rc.classList.add("hidden");
-document.getElementById("resetYes").onclick=()=>{ S=fresh(); safeDel(STORE); rc.classList.add("hidden"); render(); window.scrollTo(0,0); };
+/* ---------- боковое меню (бургер) ---------- */
+const drawer=document.getElementById("drawer"), scrim=document.getElementById("scrim"), menuBtn=document.getElementById("menuBtn");
+function openMenu(){
+  renderDrawer();
+  drawer.classList.add("open"); drawer.removeAttribute("inert"); drawer.setAttribute("aria-hidden","false");
+  scrim.classList.remove("hidden"); requestAnimationFrame(()=>scrim.classList.add("show"));
+  menuBtn.setAttribute("aria-expanded","true"); document.getElementById("menuClose").focus();
+}
+function closeMenu(){
+  if (!drawer.classList.contains("open")) return;
+  drawer.classList.remove("open"); drawer.setAttribute("inert",""); drawer.setAttribute("aria-hidden","true");
+  scrim.classList.remove("show"); setTimeout(()=>scrim.classList.add("hidden"),250);
+  menuBtn.setAttribute("aria-expanded","false");
+}
+menuBtn.onclick=openMenu; scrim.onclick=closeMenu;
+document.getElementById("menuClose").onclick=()=>{ closeMenu(); menuBtn.focus(); };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMenu(); });
+
+function renderDrawer(){
+  const started = !!S.name, done = BLOCKS.filter(b=>blockDone(b.key)).length;
+  const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";
+  document.getElementById("drawerBody").innerHTML = `
+    ${started ? `<div class="dr-sec"><div class="dr-who"><b>${esc(S.name)}</b><small>Пройдено островов: ${done} из 3</small></div>
+      <button class="dr-item" data-go="hub"><span>🗺</span>Карта</button>
+      ${BLOCKS.map(b=>{ const st=S.blocks[b.key], d=blockDone(b.key);
+        return `<button class="dr-item" data-go="${b.key}"><span class="dr-ic${d?" done":""}">${d?"✓":esc(b.ico)}</span>${b.title}<small>${d?"пройден":st?`${solvedCount(b.key)}/${st.solved.length}`:""}</small></button>`; }).join("")}
+    </div>` : ""}
+    <div class="dr-sec"><h3>Как это работает</h3>
+      <p class="small">Пройди три острова в любом порядке. На каждом выбери тропу: <i class="dot hard"></i>1 сложная, <i class="dot mid"></i>2 средние или <i class="dot easy"></i>3 лёгкие задачи. Потом покажи финальный экран волонтёру на стойке ИМИ — и получи штамп.</p>
+      <p class="small muted">Остров можно бросить на середине и вернуться позже — прогресс сохранится.</p></div>
+    <div class="dr-sec"><h3>ИМИ МПГУ</h3>
+      ${CONFIG.links.map(l=>`<a class="dr-item" href="${l.url}" target="_blank" rel="noopener"><span>↗</span>${esc(l.title)}<small>${esc(l.sub)}</small></a>`).join("")}</div>
+    <div class="dr-sec">
+      <button class="dr-item" id="drTheme"><span>${dark?"☀️":"🌙"}</span>${dark?"Светлая тема":"Тёмная тема"}</button>
+      ${started ? `<button class="dr-item danger" id="drReset"><span>↺</span>Начать заново</button>
+      <div id="drResetBox" class="confirm hidden"><p class="small">Сбросить весь прогресс на этом телефоне?</p>
+        <div class="row"><button class="btn" id="resetYes">Да, сбросить</button><button class="btn secondary" id="resetNo">Отмена</button></div></div>` : ""}
+    </div>`;
+  drawer.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{ const g=x.dataset.go; closeMenu();
+    go(g==="hub"?{screen:"hub"}:{screen:"block",block:g}); });
+  document.getElementById("drTheme").onclick=()=>{ toggleTheme(); renderDrawer(); };
+  if (started){
+    document.getElementById("drReset").onclick=()=>document.getElementById("drResetBox").classList.remove("hidden");
+    document.getElementById("resetNo").onclick=()=>document.getElementById("drResetBox").classList.add("hidden");
+    document.getElementById("resetYes").onclick=()=>{ S=fresh(); safeDel(STORE); closeMenu(); render(); window.scrollTo(0,0); };
+  }
+}
+
 render();
 if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
