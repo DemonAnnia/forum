@@ -302,7 +302,12 @@ function choosePath(bk, pk){
   const P=PATHS[pk];
   S.blocks[bk]={path:pk, tasks:pick(bk,pk,P.n), solved:Array(P.n).fill(false), wrong:Array(P.n).fill(0)};
   save(); render();
-if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+if ("serviceWorker" in navigator && location.protocol==="https:"){
+  navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+  // пришла новая версия сайта — один раз тихо перезагружаем страницу (прогресс хранится отдельно и не теряется)
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(!reloaded && navigator.serviceWorker.controller){ reloaded=true; location.reload(); } });
+}
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -417,4 +422,9 @@ function renderDrawer(openHow=false){
 }
 
 render();
-if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+if ("serviceWorker" in navigator && location.protocol==="https:"){
+  navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+  // пришла новая версия сайта — один раз тихо перезагружаем страницу (прогресс хранится отдельно и не теряется)
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(!reloaded && navigator.serviceWorker.controller){ reloaded=true; location.reload(); } });
+}
