@@ -410,6 +410,7 @@ function renderDrawer(openHow=false){
     </div>
     ${started ? `<div id="drResetBox" class="confirm hidden"><p class="small">Сбросить весь прогресс на этом телефоне?</p>
       <div class="row"><button class="btn" id="resetYes">Да, сбросить</button><button class="btn secondary" id="resetNo">Отмена</button></div></div>` : ""}
+    <div class="dr-ver">версия ${VERSION}</div>
     </div>`;
   drawer.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{ const g=x.dataset.go; closeMenu();
     go(g==="hub"?{screen:"hub"}:{screen:"block",block:g}); });

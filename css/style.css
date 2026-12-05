@@ -323,3 +323,4 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 .dr-row{display:flex;gap:8px}
 .dr-mini{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:.88em;font-weight:600;cursor:pointer}
 .dr-mini.danger{color:var(--bad)}
+.dr-ver{text-align:center;font-size:.72em;color:var(--muted);margin-top:10px;opacity:.8}
