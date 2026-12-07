@@ -194,7 +194,7 @@ function renderBlock(bk){
   const choose = !st;
   app.innerHTML = `
     <div class="topbar"><button class="btn ghost back" id="back">← Карта</button>
-      <div class="where"><b>Остров «${b.title}»</b>${st?`<small>${PATHS[st.path].label} · задача ${idx+1} из ${st.solved.length}</small>`:"<small>выбери тропу</small>"}</div></div>
+      <div class="where"><span class="where-ic">${esc(b.ico)}</span><b>${b.title}</b></div></div>
     <div class="layout ${choose?"choose":"solve"}">
       ${choose
         ? `<div class="map pic" id="map"></div><div id="taskArea"></div>`
