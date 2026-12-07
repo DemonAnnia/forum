@@ -324,3 +324,11 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 .dr-mini{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:.88em;font-weight:600;cursor:pointer}
 .dr-mini.danger{color:var(--bad)}
 .dr-ver{text-align:center;font-size:.72em;color:var(--muted);margin-top:10px;opacity:.8}
+
+/* меню: без заголовка и без видимых полос прокрутки (листается пальцем/колёсиком как обычно) */
+.drawer{scrollbar-width:none;-ms-overflow-style:none}
+.drawer::-webkit-scrollbar{display:none}
+.drawer-head{justify-content:flex-end;margin-bottom:0;position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:1}
+.drawer #drawerBody{padding-top:4px}
+.drawer .dr-who b{padding-right:52px}
+.drawer #drawerBody>.dr-det:first-child summary{margin-right:52px}
