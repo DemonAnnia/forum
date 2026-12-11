@@ -219,7 +219,7 @@ body[data-screen="start"] .brand-text small{display:block}
 .answer-row{display:flex;gap:10px;flex-wrap:wrap}
 .answer-row input{flex:1 1 220px}
 .answer-row .btn{flex:1 1 140px;width:auto}
-.task-foot{display:flex;justify-content:center;margin-top:6px}
+.task-foot{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:6px}
 .spark{position:absolute;left:50%;top:55%;width:9px;height:9px;border-radius:2px;pointer-events:none;animation:spark .9s ease-out forwards}
 @keyframes spark{to{transform:translate(var(--dx),var(--dy)) rotate(300deg);opacity:0}}
 
@@ -339,3 +339,10 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 
 /* фирменные цвета ИМИ: вместо золота — синий и бирюзовый с ленты логотипа */
 .summit-art.wide{height:clamp(260px,46vh,520px)}
+
+/* аватарки каналов */
+.ava{flex:none;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 1px 3px rgba(0,0,0,.18)}
+.lnk .ava{width:40px;height:40px}
+.lnk .lt{flex:1;min-width:0}
+.dr-link .ava{width:28px;height:28px}
+.dr-link b{flex:1;min-width:0}

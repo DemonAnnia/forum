@@ -2,16 +2,16 @@
    Настройки квеста ИМИ МПГУ — всё, что можно менять без программирования
    ============================================================ */
 /* Номер версии — виден внизу меню. Менять при каждом обновлении вместе с CACHE в sw.js */
-const VERSION = "v21 · 11.12";
+const VERSION = "v23 · 11.12";
 
 const CONFIG = {
   // ссылки на финальном экране (первая — главная, выделена)
   links: [
-    {title:"Поступление в ИМИ",  sub:"Telegram",  url:"https://t.me/MPGUIMI"},
-    {title:"Канал матфака",      sub:"Telegram",  url:"https://t.me/mathmpgu"},
-    {title:"Студсовет ИМИ",      sub:"ВКонтакте", url:"https://vk.ru/studsovet_imii"},
-    {title:"СТЭМ ИМИ",           sub:"Telegram",  url:"https://t.me/stemsemya"},
-    {title:"Футбол ИМИ",         sub:"ВКонтакте", url:"https://vk.ru/mathsoccer"}
+    {title:"Поступление в ИМИ",  sub:"Telegram",  url:"https://t.me/MPGUIMI", img:"img/avatars/mpguimi.webp"},
+    {title:"Канал матфака",      sub:"Telegram",  url:"https://t.me/mathmpgu", img:"img/avatars/mathmpgu.webp"},
+    {title:"Студсовет ИМИ",      sub:"ВКонтакте", url:"https://vk.ru/studsovet_imii", img:"img/avatars/studsovet.webp"},
+    {title:"СТЭМ ИМИ",           sub:"Telegram",  url:"https://t.me/stemsemya", img:"img/avatars/stemsemya.webp"},
+    {title:"Футбол ИМИ",         sub:"ВКонтакте", url:"https://vk.ru/mathsoccer", img:"img/avatars/mathsoccer.webp"}
   ],
   hintAfter: 5,                             // подсказка после N неверных ответов
   bonusEnabled: false                       // бонус за путь через сложные задачи (задел)

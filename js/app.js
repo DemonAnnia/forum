@@ -255,7 +255,7 @@ function renderTask(bk, st, idx, b){
     </div>
     <div id="msg" class="msg hidden" role="status"></div>
     <div id="hint" class="hint ${wrong>=CONFIG.hintAfter?"":"hidden"}"><b>Подсказка:</b> ${t.h}</div>
-    <div class="task-foot"><button class="linkbtn" id="change">Сменить тропу</button></div>
+    <div class="task-foot"><button class="linkbtn" id="swap">↻ Другая задача</button><button class="linkbtn" id="change">Сменить тропу</button></div>
     <div id="changeBox" class="confirm hidden"><p>Решённые задачи этого острова не сохранятся. Сменить тропу?</p>
       <div class="row"><button class="btn" id="chYes">Да, сменить</button><button class="btn secondary" id="chNo">Остаться</button></div></div>
   </section>`;
@@ -281,6 +281,15 @@ function renderTask(bk, st, idx, b){
     }
   };
   document.getElementById("check").onclick=check; ans.onkeydown=e=>{ if(e.key==="Enter") check(); };
+  // «Другая задача»: меняем только текущую нерешённую на случайную того же уровня; решённые остаются
+  document.getElementById("swap").onclick=()=>{
+    st.seen = st.seen || [...st.tasks];
+    let pool = TASKS.filter(x=>x.id.startsWith(bk+"-") && x.level===st.path && !st.tasks.includes(x.id) && !st.seen.includes(x.id)).map(x=>x.id);
+    if (!pool.length){ st.seen=[...st.tasks]; pool = TASKS.filter(x=>x.id.startsWith(bk+"-") && x.level===st.path && !st.tasks.includes(x.id)).map(x=>x.id); }
+    if (!pool.length) return;
+    const nid = pool[Math.floor(Math.random()*pool.length)];
+    st.tasks[idx]=nid; st.seen.push(nid); st.wrong[idx]=0; save(); render();
+  };
   document.getElementById("change").onclick=()=>document.getElementById("changeBox").classList.remove("hidden");
   document.getElementById("chNo").onclick=()=>document.getElementById("changeBox").classList.add("hidden");
   document.getElementById("chYes").onclick=()=>{ delete S.blocks[bk]; save(); render(); };
@@ -338,7 +347,7 @@ function renderFinal(){
     </div>
   </section>
   <section class="card"><h2>Оставайся на связи с ИМИ</h2>
-    <div class="links">${CONFIG.links.map((l,k)=>`<a class="lnk${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener"><span><b>${esc(l.title)}</b><small>${esc(l.sub)}</small></span><span aria-hidden="true">→</span></a>`).join("")}</div>
+    <div class="links">${CONFIG.links.map((l,k)=>`<a class="lnk${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener">${l.img?`<img class="ava" src="${l.img}" alt="" width="40" height="40" loading="lazy">`:""}<span class="lt"><b>${esc(l.title)}</b><small>${esc(l.sub)}</small></span><span aria-hidden="true">→</span></a>`).join("")}</div>
   </section>`;
   const tick=()=>{ const d=new Date(), c=document.getElementById("clock"); if(c) c.textContent=`${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
   tick(); timers.push(setInterval(tick,1000));
@@ -409,7 +418,7 @@ function renderDrawer(openHow=false){
       <div class="dr-tip">💡 Остров можно отложить и вернуться — прогресс сохранится</div>
     </details>
     <div class="dr-sec"><h3>ИМИ МПГУ</h3>
-      <div class="dr-links">${CONFIG.links.map((l,k)=>`<a class="dr-link${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener"><b>${esc(l.title)}</b><small>${l.sub==="Telegram"?"TG":"VK"}</small></a>`).join("")}</div></div>
+      <div class="dr-links">${CONFIG.links.map((l,k)=>`<a class="dr-link${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener">${l.img?`<img class="ava" src="${l.img}" alt="" width="28" height="28" loading="lazy">`:""}<b>${esc(l.title)}</b><small>${l.sub==="Telegram"?"TG":"VK"}</small></a>`).join("")}</div></div>
     <div class="dr-sec dr-row">
       <button class="dr-mini" id="drTheme">${dark?"☀️ Светлая":"🌙 Тёмная"}</button>
       ${started ? `<button class="dr-mini danger" id="drReset">↺ Заново</button>` : ""}
