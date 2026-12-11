@@ -1,7 +1,7 @@
 /* Офлайн-кэш квеста.
    Есть интернет — всегда берём свежую версию с сайта (и обновляем копию).
    Нет интернета — отдаём сохранённую копию, чтобы квест работал в холле без сети. */
-const CACHE = "imi-quest-v26";
+const CACHE = "imi-quest-v27";
 const ASSETS = [
   "./", "index.html", "css/style.css",
   "js/config.js", "js/maps.js", "js/tasks.js", "js/app.js",

@@ -1,15 +1,16 @@
 /**
  * Рейтинг квеста ИМИ — Google Apps Script.
  * Вставить в Таблицу: Расширения → Apps Script, заменить всё этим кодом, Развернуть → Веб-приложение.
- * Храним только имя (первое слово), героя, время и выбранные тропы. Ни телефонов, ни фамилий.
+ * Храним имя, фамилию, школу, героя, время и тропы. На экран рейтинга уходят только имя, первая буква фамилии и школа.
  */
 const SHEET = "Результаты";
-const HEAD = ["id","Имя","Герой","Старт","Финиш","Секунд","Тропы","Ошибок","Записано"];
+const HEAD = ["id","Имя","Герой","Старт","Финиш","Секунд","Тропы","Ошибок","Записано","Фамилия","Школа"];
 
 function sheet_() {
   const ss = SpreadsheetApp.openById("1dBnHXcoSuMui68Su1vzfUHCBFx63v7vzJEoyluudYwU");
   let sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(HEAD); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < HEAD.length) sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
   return sh;
 }
 
@@ -20,10 +21,10 @@ function doPost(e) {
     const sh = sheet_();
     const ids = sh.getRange(1, 1, sh.getLastRow(), 1).getValues().flat();
     if (ids.indexOf(String(d.id)) === -1) {
-      const clean = s => String(s == null ? "" : s).replace(/^[=+\-@]/, "'").slice(0, 40);
+      const clean = (s, n) => String(s == null ? "" : s).replace(/^[=+\-@]/, "'").slice(0, n || 40);
       sh.appendRow([clean(d.id), clean(d.name), clean(d.ava),
         d.start ? new Date(Number(d.start)) : "", new Date(Number(d.finish)),
-        Number(d.sec) || "", clean(d.paths), Number(d.errors) || 0, new Date()]);
+        Number(d.sec) || "", clean(d.paths), Number(d.errors) || 0, new Date(), clean(d.surname), clean(d.school, 60)]);
     }
     return out_({ok: true});
   } finally { lock.releaseLock(); }
@@ -33,7 +34,8 @@ function rows_() {
   const v = sheet_().getDataRange().getValues().slice(1);
   const today = Utilities.formatDate(new Date(), "Europe/Moscow", "yyyy-MM-dd");
   return v.filter(r => r[4] && Utilities.formatDate(new Date(r[4]), "Europe/Moscow", "yyyy-MM-dd") === today)
-          .map(r => ({id: String(r[0]), name: r[1], ava: r[2], sec: Number(r[5]) || 0, paths: String(r[6]), finish: new Date(r[4]).getTime()}));
+          .map(r => ({id: String(r[0]), name: r[1], ava: r[2], sec: Number(r[5]) || 0, paths: String(r[6]), finish: new Date(r[4]).getTime(),
+                         ini: String(r[9] || "").trim().charAt(0).toUpperCase(), school: String(r[10] || "")}));
 }
 
 function doGet(e) {
@@ -47,9 +49,9 @@ function doGet(e) {
   const hard = rows.filter(r => r.paths === "hard,hard,hard");
   return out_({
     total: rows.length,
-    top: ranked.slice(0, 10).map(r => ({name: r.name, ava: r.ava, sec: r.sec, paths: r.paths})),
+    top: ranked.slice(0, 10).map(r => ({name: r.name + (r.ini ? " " + r.ini + "." : ""), school: r.school, ava: r.ava, sec: r.sec, paths: r.paths})),
     hard: hard.length,
-    last: rows.sort((a, b) => b.finish - a.finish).slice(0, 6).map(r => ({name: r.name, ava: r.ava}))
+    last: rows.sort((a, b) => b.finish - a.finish).slice(0, 6).map(r => ({name: r.name + (r.ini ? " " + r.ini + "." : ""), ava: r.ava}))
   });
 }
 

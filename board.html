@@ -15,7 +15,7 @@ h2{margin:0 0 12px;font-size:1.1em;color:var(--muted);text-transform:uppercase;l
 ol{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
 .n{width:2em;text-align:center;font-weight:800;color:var(--sky);font-size:1.2em}li:nth-child(1) .n{color:#7fd8be}
 .a{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;background:#ffffff22}
-.nm{flex:1;font-weight:700;font-size:1.15em}.t{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.25em}
+.nm{flex:1;font-weight:700;font-size:1.15em;min-width:0}.sch{display:block;font-weight:500;font-size:.7em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.25em}
 .dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#2f8a5f}.dots i.mid{background:#c28a1e}.dots i.hard{background:#b4472a}
 .big{font-size:4em;font-weight:900;line-height:1;color:#7fd8be}.lbl{color:var(--muted)}
 .stat+.stat{margin-top:18px}.last{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.last img{width:44px;height:44px;border-radius:50%}
@@ -42,7 +42,7 @@ async function load(){
   try{
     const d=await (await fetch(CONFIG.rankUrl+"?board=1&t="+Date.now())).json();
     document.getElementById("total").textContent=d.total; document.getElementById("hard").textContent=d.hard;
-    if(d.top.length) document.getElementById("top").innerHTML=d.top.map((r,i)=>`<li><span class="n">${i+1}</span><img class="a" src="${ava(r.ava)}" alt=""><span class="nm">${esc(r.name)}</span><span class="dots">${r.paths.split(",").map(p=>`<i class="${esc(p)}"></i>`).join("")}</span><span class="t">${mmss(r.sec)}</span></li>`).join("");
+    if(d.top.length) document.getElementById("top").innerHTML=d.top.map((r,i)=>`<li><span class="n">${i+1}</span><img class="a" src="${ava(r.ava)}" alt=""><span class="nm">${esc(r.name)}${r.school?`<small class="sch">${esc(r.school)}</small>`:""}</span><span class="dots">${r.paths.split(",").map(p=>`<i class="${esc(p)}"></i>`).join("")}</span><span class="t">${mmss(r.sec)}</span></li>`).join("");
     document.getElementById("last").innerHTML=d.last.map(r=>`<img src="${ava(r.ava)}" alt="${esc(r.name)}" title="${esc(r.name)}">`).join("");
     f.textContent="Обновлено в "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
   }catch(e){ f.textContent="Нет связи с таблицей — пробую снова…"; }

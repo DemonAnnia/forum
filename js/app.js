@@ -17,7 +17,7 @@ function toggleTheme(){
   const next = cur==="dark" ? "light" : "dark"; applyTheme(next); safeSet(THEME_KEY,next);
 }
 const randHero = () => HEROES[Math.floor(Math.random()*HEROES.length)].id;
-function fresh(){ return {name:"", ava:randHero(), blocks:{}, view:{screen:"start"}, startedAt:null, finishedAt:null}; }
+function fresh(){ return {name:"", surname:"", school:"", ava:randHero(), blocks:{}, view:{screen:"start"}, startedAt:null, finishedAt:null}; }
 let S; try{ S = JSON.parse(safeGet(STORE)) || fresh(); }catch(e){ S = fresh(); }
 function save(){ safeSet(STORE, JSON.stringify(S)); }
 
@@ -107,11 +107,16 @@ function renderStart(){
     </div>
   </section>
   <section class="card">
-    <label for="nm"><h2 style="margin-bottom:.4em">Как тебя зовут?</h2></label>
-    <input type="text" id="nm" maxlength="40" autocomplete="given-name" enterkeyhint="go" placeholder="Имя" value="${esc(S.name)}">
+    <h2 style="margin-bottom:.4em">Давай знакомиться</h2>
+    <div class="fields">
+      <label class="fld"><span>Имя</span><input type="text" id="nm" maxlength="30" autocomplete="given-name" enterkeyhint="next" placeholder="Имя" value="${esc(S.name)}"></label>
+      <label class="fld"><span>Фамилия</span><input type="text" id="sn" maxlength="40" autocomplete="family-name" enterkeyhint="next" placeholder="Фамилия" value="${esc(S.surname||"")}"></label>
+      <label class="fld wide"><span>Школа</span><input type="text" id="sc" maxlength="60" autocomplete="off" enterkeyhint="go" placeholder="Например: 1535 или Лицей 2" value="${esc(S.school||"")}"></label>
+    </div>
+    <p class="muted small privacy">Имя, фамилию и школу увидят только организаторы форума ИМИ МПГУ. В рейтинге на экране — только имя, первая буква фамилии и школа.</p>
     <h3 class="ava-q">Выбери героя</h3>
     <div class="heroes" role="radiogroup" aria-label="Аватарка">${HEROES.map(h=>`<button type="button" class="hero${h.id===S.ava?" on":""}" role="radio" aria-checked="${h.id===S.ava}" data-h="${h.id}" title="${h.name}"><img src="${heroImg(h.id)}" alt="${h.name}" width="64" height="64"></button>`).join("")}</div>
-    <div id="nmErr" class="msg bad hidden">Введи имя — его увидит волонтёр, когда будет ставить штамп.</div>
+    <div id="nmErr" class="msg bad hidden">Заполни имя, фамилию и школу — их увидит волонтёр, когда будет ставить штамп.</div>
     <div style="margin-top:12px"><button class="btn big" id="goBtn">Поехали →</button></div>
   </section>
   <section class="card how">
@@ -122,13 +127,20 @@ function renderStart(){
       <li><span class="ic">⭐</span><div><b>Прошёл все три — покажи экран</b><small>волонтёру на стойке ИМИ и получи штамп</small></div></li>
     </ol>
   </section>`;
-  const nm=document.getElementById("nm"), err=document.getElementById("nmErr");
-  nm.oninput=()=>err.classList.add("hidden");
+  const nm=document.getElementById("nm"), sn=document.getElementById("sn"), sc=document.getElementById("sc"), err=document.getElementById("nmErr");
+  [nm,sn,sc].forEach(i=>i.addEventListener("input",()=>{ err.classList.add("hidden"); i.classList.remove("bad"); }));
   if(!HEROES.some(h=>h.id===S.ava)) S.ava=randHero();
   app.querySelectorAll(".hero").forEach(b=>b.onclick=()=>{ S.ava=b.dataset.h; save();
     app.querySelectorAll(".hero").forEach(x=>{ const on=x===b; x.classList.toggle("on",on); x.setAttribute("aria-checked",on); }); });
-  const start=()=>{ const v=nm.value.trim(); if(!v){ err.classList.remove("hidden"); nm.focus(); return; } S.name=v; if(!S.startedAt) S.startedAt=Date.now(); go({screen:"hub"}); };
-  document.getElementById("goBtn").onclick=start; nm.onkeydown=e=>{ if(e.key==="Enter") start(); };
+  const start=()=>{
+    const empty=[nm,sn,sc].filter(i=>!i.value.trim());
+    if(empty.length){ empty.forEach(i=>i.classList.add("bad")); err.classList.remove("hidden"); empty[0].focus(); return; }
+    S.name=nm.value.trim(); S.surname=sn.value.trim(); S.school=sc.value.trim();
+    if(!S.startedAt) S.startedAt=Date.now(); go({screen:"hub"}); };
+  document.getElementById("goBtn").onclick=start;
+  nm.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); sn.focus(); } };
+  sn.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); sc.focus(); } };
+  sc.onkeydown=e=>{ if(e.key==="Enter") start(); };
 }
 
 function pill(parent,x,y,text,opts={}){
@@ -345,7 +357,8 @@ function renderFinal(){
     <div style="padding:clamp(14px,3vw,26px)">
       ${S.ava?`<img class="fin-ava" src="${heroImg(S.ava)}" alt="" width="96" height="96">`:""}
       <div class="big">Квест пройден!</div>
-      <div class="name">${esc(S.name)}</div>
+      <div class="name">${esc(S.name)} ${esc(S.surname||"")}</div>
+      ${S.school?`<div class="muted">${esc(S.school)}</div>`:""}
       <div class="clock" id="clock"></div>
       <p class="muted">Все три острова пройдены в ${two(fin.getHours())}:${two(fin.getMinutes())}</p>
       ${CONFIG.bonusEnabled && allHard ? `<p><span class="tag hard">★ Все острова — по сложным тропам</span></p>` : ""}
@@ -371,7 +384,7 @@ const Rank = {
     if(!this.on() || !S.finishedAt) return;
     const paths = BLOCKS.map(b=>S.blocks[b.key] ? S.blocks[b.key].path : "").join(",");
     const errors = BLOCKS.reduce((a,b)=>a+(S.blocks[b.key]? S.blocks[b.key].wrong.reduce((x,y)=>x+y,0):0),0);
-    const row = {id:this.dev()+"-"+S.finishedAt, name:S.name.trim().split(/\s+/)[0].slice(0,20), ava:S.ava||"",
+    const row = {id:this.dev()+"-"+S.finishedAt, name:S.name.trim().split(/\s+/)[0].slice(0,20), surname:(S.surname||"").trim().slice(0,40), school:(S.school||"").trim().slice(0,60), ava:S.ava||"",
       start:S.startedAt||"", finish:S.finishedAt, sec:S.startedAt?Math.round((S.finishedAt-S.startedAt)/1000):"", paths, errors};
     S.rankId=row.id; save();
     let q=[]; try{ q=JSON.parse(safeGet(this.QKEY)||"[]"); }catch(e){}
@@ -449,7 +462,7 @@ function renderDrawer(openHow=false){
   const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";
   document.getElementById("drawerBody").innerHTML = `
     ${started ? `<div class="dr-sec"><div class="dr-who"><span class="dr-ava">${S.ava?`<img src="${heroImg(S.ava)}" alt="">`:esc(S.name.trim()[0]||"?").toUpperCase()}</span>
-        <div><b>${esc(S.name)}</b><div class="dr-bar">${BLOCKS.map(b=>`<i class="${blockDone(b.key)?"done":S.blocks[b.key]?"on":""}"></i>`).join("")}</div>
+        <div><b>${esc(S.name)} ${esc(S.surname||"")}</b><div class="dr-bar">${BLOCKS.map(b=>`<i class="${blockDone(b.key)?"done":S.blocks[b.key]?"on":""}"></i>`).join("")}</div>
         <small>Островов пройдено: ${done} из 3</small></div></div>
       <button class="dr-item" data-go="hub"><span>🗺</span>Карта</button>
       ${BLOCKS.map(b=>{ const st=S.blocks[b.key], d=blockDone(b.key);

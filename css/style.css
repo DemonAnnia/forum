@@ -359,3 +359,13 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 .dr-ava:has(img){background:none}
 .fin-ava{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:-62px auto 8px;position:relative;
   border:4px solid var(--card,#fff);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+
+/* анкета на старте */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld span{font-size:.82em;font-weight:700;color:var(--muted)}
+.fld.wide{grid-column:1/-1}
+.fld input{width:100%;box-sizing:border-box}
+.fld input.bad{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 20%,transparent)}
+.privacy{margin:8px 0 0;line-height:1.35}
+@media (max-width:360px){ .fields{grid-template-columns:1fr} }
