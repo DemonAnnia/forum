@@ -111,7 +111,7 @@ function renderStart(){
     <div class="fields">
       <label class="fld"><span>Имя</span><input type="text" id="nm" maxlength="30" autocomplete="given-name" enterkeyhint="next" placeholder="Имя" value="${esc(S.name)}"></label>
       <label class="fld"><span>Фамилия</span><input type="text" id="sn" maxlength="40" autocomplete="family-name" enterkeyhint="next" placeholder="Фамилия" value="${esc(S.surname||"")}"></label>
-      <label class="fld wide"><span>Школа</span><input type="text" id="sc" maxlength="60" autocomplete="off" enterkeyhint="go" placeholder="Например: 1535 или Лицей 2" value="${esc(S.school||"")}"></label>
+      <label class="fld wide"><span>Школа</span><input type="text" id="sc" maxlength="60" autocomplete="off" enterkeyhint="go" placeholder="Например: 1535 или Лицей 2" value="${esc(S.school||"")}"><small class="sc-hint" id="scHint"></small></label>
     </div>
     <p class="muted small privacy">🔒 Имя, фамилию и школу мы используем только для рейтинга квеста и выдачи призов на форуме: они видны организаторам ИМИ МПГУ и на экране рейтинга у стойки. <b>После 19 декабря 2026 года все данные будут удалены.</b> Нажимая «Поехали», ты соглашаешься с этим.</p>
     <h3 class="ava-q">Выбери героя</h3>
@@ -129,13 +129,16 @@ function renderStart(){
   </section>`;
   const nm=document.getElementById("nm"), sn=document.getElementById("sn"), sc=document.getElementById("sc"), err=document.getElementById("nmErr");
   [nm,sn,sc].forEach(i=>i.addEventListener("input",()=>{ err.classList.add("hidden"); i.classList.remove("bad"); }));
+  const scHint=document.getElementById("scHint");
+  const showSc=()=>{ const n=normSchool(sc.value); scHint.textContent = n && n!==sc.value.trim() ? "Запишем как: "+n : ""; };
+  sc.addEventListener("input",showSc); showSc();
   if(!HEROES.some(h=>h.id===S.ava)) S.ava=randHero();
   app.querySelectorAll(".hero").forEach(b=>b.onclick=()=>{ S.ava=b.dataset.h; save();
     app.querySelectorAll(".hero").forEach(x=>{ const on=x===b; x.classList.toggle("on",on); x.setAttribute("aria-checked",on); }); });
   const start=()=>{
     const empty=[nm,sn,sc].filter(i=>!i.value.trim());
     if(empty.length){ empty.forEach(i=>i.classList.add("bad")); err.classList.remove("hidden"); empty[0].focus(); return; }
-    S.name=nm.value.trim(); S.surname=sn.value.trim(); S.school=sc.value.trim();
+    S.name=nm.value.trim(); S.surname=sn.value.trim(); S.school=normSchool(sc.value);
     if(!S.startedAt) S.startedAt=Date.now(); go({screen:"hub"}); };
   document.getElementById("goBtn").onclick=start;
   nm.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); sn.focus(); } };
@@ -384,7 +387,7 @@ const Rank = {
     if(!this.on() || !S.finishedAt) return;
     const paths = BLOCKS.map(b=>S.blocks[b.key] ? S.blocks[b.key].path : "").join(",");
     const errors = BLOCKS.reduce((a,b)=>a+(S.blocks[b.key]? S.blocks[b.key].wrong.reduce((x,y)=>x+y,0):0),0);
-    const row = {id:this.dev()+"-"+S.finishedAt, name:S.name.trim().split(/\s+/)[0].slice(0,20), surname:(S.surname||"").trim().slice(0,40), school:(S.school||"").trim().slice(0,60), ava:S.ava||"",
+    const row = {id:this.dev()+"-"+S.finishedAt, name:S.name.trim().split(/\s+/)[0].slice(0,20), surname:(S.surname||"").trim().slice(0,40), school:normSchool(S.school).slice(0,60), ava:S.ava||"",
       start:S.startedAt||"", finish:S.finishedAt, sec:S.startedAt?Math.round((S.finishedAt-S.startedAt)/1000):"", paths, errors};
     S.rankId=row.id; save();
     let q=[]; try{ q=JSON.parse(safeGet(this.QKEY)||"[]"); }catch(e){}

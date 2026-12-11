@@ -24,7 +24,7 @@ function doPost(e) {
       const clean = (s, n) => String(s == null ? "" : s).replace(/^[=+\-@]/, "'").slice(0, n || 40);
       sh.appendRow([clean(d.id), clean(d.name), clean(d.ava),
         d.start ? new Date(Number(d.start)) : "", new Date(Number(d.finish)),
-        Number(d.sec) || "", clean(d.paths), Number(d.errors) || 0, new Date(), clean(d.surname), clean(d.school, 60)]);
+        Number(d.sec) || "", clean(d.paths), Number(d.errors) || 0, new Date(), clean(d.surname), clean(normSchool_(d.school), 60)]);
     }
     return out_({ok: true});
   } finally { lock.releaseLock(); }
@@ -35,7 +35,7 @@ function rows_() {
   const today = Utilities.formatDate(new Date(), "Europe/Moscow", "yyyy-MM-dd");
   return v.filter(r => r[4] && Utilities.formatDate(new Date(r[4]), "Europe/Moscow", "yyyy-MM-dd") === today)
           .map(r => ({id: String(r[0]), name: r[1], ava: r[2], sec: Number(r[5]) || 0, paths: String(r[6]), finish: new Date(r[4]).getTime(),
-                         fam: String(r[9] || "").trim(), school: String(r[10] || "")}));
+                         fam: String(r[9] || "").trim(), school: normSchool_(r[10])}));
 }
 
 function doGet(e) {
@@ -58,10 +58,24 @@ function doGet(e) {
 
 function schools_(rows) {
   const m = {};
-  rows.forEach(r => { const k = String(r.school || "").trim(); if (!k) return;
-    const key = k.toLowerCase().replace(/ё/g, "е").replace(/[«»"№#.,]/g, "").replace(/\s+/g, " ").replace(/^(гбоу |школа |шк |лицей |гимназия )/, "");
-    if (!m[key]) m[key] = {school: k, n: 0}; m[key].n++; });
+  rows.forEach(r => { const k = r.school; if (!k) return;
+    const num = (k.match(/\d+/) || [])[0];
+    const key = num ? "#" + num : k.toLowerCase().replace(/ё/g, "е").replace(/[«»"]/g, "");
+    if (!m[key]) m[key] = {school: k, n: 0};
+    if (/^Школа /.test(m[key].school) && !/^Школа /.test(k)) m[key].school = k;   // «Лицей № 1535» важнее «Школа № 1535»
+    m[key].n++; });
   return Object.values(m).sort((a, b) => b.n - a.n).slice(0, 6);
+}
+
+function normSchool_(raw) {
+  let s = String(raw || "").replace(/\s+/g, " ").trim(); if (!s) return "";
+  const low = s.toLowerCase().replace(/ё/g, "е");
+  const m = low.match(/\d{1,4}/);
+  if (m) {
+    const t = /лице/.test(low) ? "Лицей" : /гимназ/.test(low) ? "Гимназия" : /колледж/.test(low) ? "Колледж" : /(центр образования|\bцо\b)/.test(low) ? "Центр образования" : "Школа";
+    return t + " № " + parseInt(m[0], 10);
+  }
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

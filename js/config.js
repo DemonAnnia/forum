@@ -2,7 +2,7 @@
    Настройки квеста ИМИ МПГУ — всё, что можно менять без программирования
    ============================================================ */
 /* Номер версии — виден внизу меню. Менять при каждом обновлении вместе с CACHE в sw.js */
-const VERSION = "v28 · 11.12";
+const VERSION = "v29 · 11.12";
 
 const CONFIG = {
   // ссылки на финальном экране (первая — главная, выделена)
@@ -59,3 +59,15 @@ const HEROES = [
   {id:"bulb",   name:"Лампочка"}
 ];
 const heroImg = id => `img/heroes/${id}.webp`;
+
+/* «1374», «школа 1374», «ГБОУ Школа №1374» → «Школа № 1374» */
+function normSchool(raw){
+  let s=String(raw||"").replace(/\s+/g," ").trim(); if(!s) return "";
+  const low=s.toLowerCase().replace(/ё/g,"е");
+  const m=low.match(/\d{1,4}/);
+  if(m){
+    const t=/лице/.test(low)?"Лицей":/гимназ/.test(low)?"Гимназия":/колледж/.test(low)?"Колледж":/(центр образования|\bцо\b)/.test(low)?"Центр образования":"Школа";
+    return `${t} № ${parseInt(m[0],10)}`;
+  }
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
