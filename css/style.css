@@ -1,5 +1,5 @@
 /* цвета «картографии» — одинаковые в обеих темах, под стиль рисунков */
-:root{ --ink:#4a3418; --parch:#f6ead0; --gold:#c9a24b; --sage:#5d8a4f; --t-easy:#4f7f41; --t-mid:#b07b1e; --t-hard:#a9472a; }
+:root{ --ink:#1e3d61; --parch:#f2f7fc; --gold:#3a8fc4; --sage:#2a9d8f; --t-easy:#2f8a5f; --t-mid:#c28a1e; --t-hard:#b4472a; }
 :root{
   --bg:#eef3f8; --card:#ffffff; --text:#14263d; --muted:#53657c; --border:#d5dfea;
   --navy:#2b619a; --teal:#2aa9a2; --accent:#2b619a; --accent-text:#ffffff; --accent-soft:#e3edf7;
@@ -336,3 +336,6 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 .where b{font-size:1.15em}
 .where-ic{width:36px;height:36px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.85em;
   background:var(--parch);color:var(--ink);border:3px solid var(--gold);font-family:Georgia,"PT Serif",serif}
+
+/* фирменные цвета ИМИ: вместо золота — синий и бирюзовый с ленты логотипа */
+.summit-art.wide{height:clamp(260px,46vh,520px)}

@@ -1,12 +1,12 @@
 /* Офлайн-кэш квеста.
    Есть интернет — всегда берём свежую версию с сайта (и обновляем копию).
    Нет интернета — отдаём сохранённую копию, чтобы квест работал в холле без сети. */
-const CACHE = "imi-quest-v20";
+const CACHE = "imi-quest-v21";
 const ASSETS = [
   "./", "index.html", "css/style.css",
   "js/config.js", "js/maps.js", "js/tasks.js", "js/app.js",
   "img/logo-imi.webp", "img/logo-mpgu.webp", "img/cover.webp", "img/map-archipelago.webp",
-  "img/island-math.webp", "img/island-informatics.webp", "img/island-logic.webp", "img/summit.webp"
+  "img/island-math.webp", "img/island-informatics.webp", "img/island-logic.webp", "img/summit.webp", "img/summit-wide.webp", "img/cover-wide.webp"
 ];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));

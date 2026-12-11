@@ -99,7 +99,7 @@ window.addEventListener("popstate", e=>{
 function renderStart(){
   app.innerHTML = `
   <section class="card hero-card">
-    <img class="cover" src="${IMG.cover}" alt="">
+    <picture><source media="(min-width:760px)" srcset="${IMG.coverWide}"><img class="cover" src="${IMG.cover}" alt=""></picture>
     <div class="hero-text">
       <span class="kicker">СТАНЦИЯ ИМИ · ШТАМП ДЛЯ ПРИЗА</span>
       <h1>Три острова — один штамп</h1>
@@ -127,7 +127,7 @@ function renderStart(){
 
 function pill(parent,x,y,text,opts={}){
   const g=el("g",{},parent); const fs=opts.fs||30, padX=fs*0.75, h=fs+18;
-  const sh=el("rect",{rx:6,fill:"rgba(60,40,15,.28)"},g);
+  const sh=el("rect",{rx:6,fill:"rgba(15,35,60,.25)"},g);
   const bg=el("rect",{rx:6,fill:opts.bg||"var(--parch)",stroke:opts.bg?"var(--parch)":"var(--ink)","stroke-width":opts.bg?3:2.5},g);
   const t=txt(g,x,y+1,text,{"font-size":fs,"font-weight":700,fill:opts.fg||"var(--ink)"});
   // ширину считаем по реальному тексту: шрифты на телефонах разные
@@ -142,7 +142,7 @@ function pill(parent,x,y,text,opts={}){
 }
 function medal(parent,x,y,r,opts={}){
   const g=el("g",{},parent);
-  el("circle",{cx:x+3,cy:y+5,r:r,fill:"rgba(60,40,15,.3)"},g);
+  el("circle",{cx:x+3,cy:y+5,r:r,fill:"rgba(15,35,60,.28)"},g);
   el("circle",{cx:x,cy:y,r:r,fill:opts.fill||"var(--parch)",stroke:"var(--gold)","stroke-width":opts.sw||6},g);
   el("circle",{cx:x,cy:y,r:r-8,fill:"none",stroke:"var(--ink)","stroke-width":1.5,opacity:.5},g);
   if (opts.text!==undefined) txt(g,x,y+2,opts.text,{"font-size":opts.fs||r,"font-weight":700,fill:opts.fg||"var(--ink)"});
@@ -316,11 +316,17 @@ function renderFinal(){
   const fin=new Date(S.finishedAt), two=n=>String(n).padStart(2,"0");
   app.innerHTML = `
   <section class="card final" style="padding:0;overflow:hidden">
+    ${innerWidth>=760 ? `
+    <svg class="summit-art wide" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Золотая монета с логотипом ИМИ">
+      <defs><clipPath id="coinClip"><circle cx="804" cy="414" r="84"/></clipPath></defs>
+      <image href="${IMG.finWide}" x="0" y="0" width="1600" height="900"/>
+      <image href="${IMG.imi}" x="718" y="328" width="172" height="172" clip-path="url(#coinClip)" class="seal-img"/>
+    </svg>` : `
     <svg class="summit-art" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Золотая монета с логотипом ИМИ">
       <defs><clipPath id="coinClip"><circle cx="514" cy="474" r="92"/></clipPath></defs>
       <image href="${IMG.fin}" x="0" y="0" width="1024" height="1024"/>
       <image href="${IMG.imi}" x="420" y="380" width="188" height="188" clip-path="url(#coinClip)" class="seal-img"/>
-    </svg>
+    </svg>`}
     <div style="padding:clamp(14px,3vw,26px)">
       <div class="big">Квест пройден!</div>
       <div class="name">${esc(S.name)}</div>
