@@ -44,7 +44,6 @@ function rows_() {
   const all = v.filter(r => r[4] && Utilities.formatDate(new Date(r[4]), "Europe/Moscow", "yyyy-MM-dd") === today)
           .map(r => ({id: String(r[0]), name: r[1], ava: r[2], sec: Number(r[5]) || 0, paths: String(r[6]), finish: new Date(r[4]).getTime(),
                          fam: String(r[9] || "").trim(), school: normSchool_(r[10]), hidden: r[HIDE_COL - 1] === true || isRude_(r[1], r[9], r[10])}))
-          .filter(r => !r.hidden)
           .sort((a, b) => a.finish - b.finish);
   // один человек — одно место: берём первую попытку с каждого телефона и для каждого «имя+фамилия+школа»
   const devs = {}, people = {};
@@ -53,7 +52,7 @@ function rows_() {
     const person = (String(r.name) + " " + r.fam + " " + schoolKey_(r.school)).toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
     if (devs[dev] || people[person]) return false;
     devs[dev] = people[person] = true; return true;
-  });
+  }).filter(r => !r.hidden);   // скрытая первая попытка не открывает дорогу повторной
 }
 
 function doGet(e) {
