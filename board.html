@@ -88,7 +88,7 @@ async function load(){
 load(); setInterval(load,15000);
 /* тема */
 const tb=document.getElementById("theme");
-const setT=l=>{ document.documentElement.classList.toggle("light",l); tb.textContent=l?"🌙 Тёмная":"☀️ Светлая"; try{localStorage.setItem("imi_board_theme",l?"light":"dark")}catch(e){} };
+const setT=l=>{ document.documentElement.classList.toggle("light",l); tb.textContent=l?"🌙 Тёмная":"☀️ Светлая"; try{localStorage.setItem("imi_board_theme",l?"light":"dark"); if(ME) localStorage.setItem("imi_quest_theme",l?"light":"dark");}catch(e){} };
 setT(document.documentElement.classList.contains("light")); tb.onclick=()=>setT(!document.documentElement.classList.contains("light"));
 /* автопрокрутка списка, если не влезает: медленно вниз, пауза, наверх. Касание/мышь — пауза */
 const sc=document.getElementById("sc"); let hold=0, dir=1, pause=60;

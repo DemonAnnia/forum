@@ -12,6 +12,10 @@ function safeSet(k,v){ try{localStorage.setItem(k,v)}catch(e){} }
 function safeDel(k){ try{localStorage.removeItem(k)}catch(e){} }
 function applyTheme(t){ if(t) document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme(safeGet(THEME_KEY));
+const curTheme = () => document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+// ссылка на рейтинг берёт тему в момент нажатия; при возврате «назад» тему перечитываем
+document.addEventListener("click", e=>{ const a=e.target.closest && e.target.closest("a.rk-all"); if(a){ const u=new URL(a.href, location.href); u.searchParams.set("theme", curTheme()); a.href=u.toString(); } }, true);
+addEventListener("pageshow", ()=>applyTheme(safeGet(THEME_KEY)));
 function toggleTheme(){
   const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const next = cur==="dark" ? "light" : "dark"; applyTheme(next); safeSet(THEME_KEY,next);
@@ -400,7 +404,7 @@ function renderFinal(){
       <div class="rk-me"><span class="rk-place">${d.place}</span><div><b>Ты ${d.place}-й из ${d.total}</b><small>по времени прохождения: ${mmss(Math.round((S.finishedAt-S.startedAt)/1000))}</small></div></div>
       ${d.school&&d.school.n>0?`<div class="rk-sch">🏫 <b>${esc(d.school.school)}</b>: ${d.school.n>1?`ты ${d.school.place}-й из ${d.school.n} в своей школе`:"ты пока первый из своей школы — зови друзей!"}</div>`:""}
       <ol class="rk-top">${(d.top||[]).map((r,i)=>`<li><span>${medal[i]}</span><img src="${HEROES.some(h=>h.id===r.ava)?heroImg(r.ava):IMG.imi}" alt=""><b>${esc(r.name)}</b><small>${esc(r.school||"")}</small><span class="rk-t">${mmss(r.sec)}</span></li>`).join("")}</ol>
-      <a class="btn secondary rk-all" href="board.html?me=${encodeURIComponent(S.rankId)}&theme=${document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}">Весь рейтинг →</a>`;
+      <a class="btn secondary rk-all" href="board.html?me=${encodeURIComponent(S.rankId)}">Весь рейтинг →</a>`;
     c.classList.remove("hidden"); };
   if(S.rankCache) drawRank(S.rankCache);                       // сразу из памяти — без мигания при возврате назад
   Rank.place(!!S.rankCache).then(d=>{ if(d&&d.place){ S.rankCache=d; save(); drawRank(d); } });
