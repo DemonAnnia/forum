@@ -1,7 +1,7 @@
 /* Офлайн-кэш квеста.
    Есть интернет — всегда берём свежую версию с сайта (и обновляем копию).
    Нет интернета — отдаём сохранённую копию, чтобы квест работал в холле без сети. */
-const CACHE = "imi-quest-v27";
+const CACHE = "imi-quest-v28";
 const ASSETS = [
   "./", "index.html", "css/style.css",
   "js/config.js", "js/maps.js", "js/tasks.js", "js/app.js",
@@ -23,7 +23,7 @@ self.addEventListener("fetch", e => {
       if (r.ok) c.put(e.request, r.clone());
       return r;
     } catch (err) {
-      return (await c.match(e.request)) || (await c.match("index.html")) || Response.error();
+      return (await c.match(e.request)) || (await c.match(e.request, {ignoreSearch: true})) || (await c.match("index.html")) || Response.error();
     }
   })());
 });

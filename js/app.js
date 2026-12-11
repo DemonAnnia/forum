@@ -113,7 +113,7 @@ function renderStart(){
       <label class="fld"><span>Фамилия</span><input type="text" id="sn" maxlength="40" autocomplete="family-name" enterkeyhint="next" placeholder="Фамилия" value="${esc(S.surname||"")}"></label>
       <label class="fld wide"><span>Школа</span><input type="text" id="sc" maxlength="60" autocomplete="off" enterkeyhint="go" placeholder="Например: 1535 или Лицей 2" value="${esc(S.school||"")}"></label>
     </div>
-    <p class="muted small privacy">Имя, фамилию и школу увидят только организаторы форума ИМИ МПГУ. В рейтинге на экране — только имя, первая буква фамилии и школа.</p>
+    <p class="muted small privacy">🔒 Имя, фамилию и школу мы используем только для рейтинга квеста и выдачи призов на форуме: они видны организаторам ИМИ МПГУ и на экране рейтинга у стойки. <b>После 19 декабря 2026 года все данные будут удалены.</b> Нажимая «Поехали», ты соглашаешься с этим.</p>
     <h3 class="ava-q">Выбери героя</h3>
     <div class="heroes" role="radiogroup" aria-label="Аватарка">${HEROES.map(h=>`<button type="button" class="hero${h.id===S.ava?" on":""}" role="radio" aria-checked="${h.id===S.ava}" data-h="${h.id}" title="${h.name}"><img src="${heroImg(h.id)}" alt="${h.name}" width="64" height="64"></button>`).join("")}</div>
     <div id="nmErr" class="msg bad hidden">Заполни имя, фамилию и школу — их увидит волонтёр, когда будет ставить штамп.</div>

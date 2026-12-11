@@ -1,38 +1,57 @@
 <!doctype html>
 <html lang="ru"><head>
+<script>try{const q=new URLSearchParams(location.search).get("theme");const t=q||localStorage.getItem("imi_board_theme")||"dark";if(t==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Рейтинг квеста ИМИ</title>
 <link rel="icon" href="img/logo-imi.webp">
 <style>
-:root{--ink:#1e3d61;--blue:#2b619a;--sky:#3a8fc4;--teal:#2a9d8f;--bg:#0c1622;--card:#132233;--text:#e6eef7;--muted:#9db0c6;--line:#24384f}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 700px at 20% -10%,#1d3a5c,var(--bg));color:var(--text);
-font:clamp(16px,1.6vw,22px)/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:clamp(16px,3vw,40px)}
-header{display:flex;align-items:center;gap:16px;margin-bottom:24px}header img{height:64px;border-radius:50%;background:#fff;padding:4px}
-h1{margin:0;font-size:2em}h1 small{display:block;font-size:.45em;color:var(--muted);font-weight:500}
-.grid{display:grid;grid-template-columns:2fr 1fr;gap:24px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 24px}
-h2{margin:0 0 12px;font-size:1.1em;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-ol{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
-.n{width:2em;text-align:center;font-weight:800;color:var(--sky);font-size:1.2em}li:nth-child(1) .n{color:#7fd8be}
-.a{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;background:#ffffff22}
-.nm{flex:1;font-weight:700;font-size:1.15em;min-width:0}.sch{display:inline-block;margin-top:4px;max-width:100%;padding:2px 10px;border-radius:999px;background:#2b619a55;color:#cfe3f7;font-weight:600;font-size:.72em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}.nm{display:flex;flex-direction:column;align-items:flex-start}
-.schools li{padding:6px 0}.schools .sn{flex:1;font-weight:600}.schools .c{font-weight:800;color:#7fd8be;font-variant-numeric:tabular-nums}.t{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.25em}
-.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#2f8a5f}.dots i.mid{background:#c28a1e}.dots i.hard{background:#b4472a}
-.big{font-size:4em;font-weight:900;line-height:1;color:#7fd8be}.lbl{color:var(--muted)}
-.stat+.stat{margin-top:18px}.last{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.last img{width:44px;height:44px;border-radius:50%}
-.empty{color:var(--muted);padding:20px 0}.foot{margin-top:18px;color:var(--muted);font-size:.8em}
+:root{--blue:#2b619a;--sky:#3a8fc4;--teal:#2a9d8f;--bg:#0c1622;--bg2:#1d3a5c;--card:#132233;--text:#e6eef7;--muted:#9db0c6;--line:#24384f;
+  --chip:#2b619a55;--chip-t:#cfe3f7;--good:#7fd8be;--hot:#ff7a59;--n:#3a8fc4}
+html.light{--bg:#eef4fa;--bg2:#d7e7f6;--card:#ffffff;--text:#16304d;--muted:#5d738c;--line:#dfe8f1;--chip:#e3edf7;--chip-t:#2b619a;--good:#1f8f7c;--hot:#d9542f;--n:#2b619a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 700px at 20% -10%,var(--bg2),var(--bg));color:var(--text);
+  font:clamp(15px,1.45vw,22px)/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:clamp(12px,2.2vw,32px);
+  display:flex;flex-direction:column;gap:clamp(10px,1.6vh,20px);overflow:hidden}
+header{display:flex;align-items:center;gap:16px;flex:none}
+header img{height:clamp(44px,7vh,64px);border-radius:50%;background:#fff;padding:4px;box-shadow:0 0 0 1px var(--line)}
+h1{margin:0;font-size:clamp(1.4em,4.2vh,2em);flex:1}h1 small{display:block;font-size:.45em;color:var(--muted);font-weight:500}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:.8em;cursor:pointer}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:2fr 1fr;gap:clamp(12px,1.6vw,24px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(12px,2vh,20px) clamp(14px,1.6vw,24px);min-height:0;display:flex;flex-direction:column;box-shadow:0 2px 10px #0000000d}
+.side{overflow:hidden;gap:clamp(8px,1.8vh,18px)}
+h2{margin:0 0 8px;font-size:.95em;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;flex:none}
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scroll-behavior:auto;mask-image:linear-gradient(#000 92%,transparent)}
+ol{list-style:none;margin:0;padding:0}
+#top li{display:flex;align-items:center;gap:14px;padding:clamp(5px,1vh,9px) 0;border-bottom:1px solid var(--line)}#top li:last-child{border:0}
+.n{width:2em;text-align:center;font-weight:800;color:var(--n);font-size:1.15em;flex:none}
+#top li:nth-child(1) .n{color:var(--good)}#top li:nth-child(1) .n::after{content:" 🏆";font-size:.7em}
+.a{width:clamp(40px,6.5vh,56px);height:clamp(40px,6.5vh,56px);border-radius:50%;object-fit:cover;flex:none}
+.nm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;font-weight:700;font-size:1.1em}
+.nm b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch{display:inline-block;margin-top:3px;max-width:100%;padding:2px 10px;border-radius:999px;background:var(--chip);color:var(--chip-t);font-weight:600;font-size:.7em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.2em;flex:none}
+.dots{display:flex;gap:4px;flex:none}.dots i{width:10px;height:10px;border-radius:50%;background:#2f8a5f}.dots i.mid{background:#c28a1e}.dots i.hard{background:#b4472a}
+.nums{display:flex;gap:18px;flex:none}.nums>div{flex:1}
+.big{font-size:clamp(2.2em,7vh,3.6em);font-weight:900;line-height:1;color:var(--good)}.big.hot{color:var(--hot)}.lbl{color:var(--muted);font-size:.85em}
+.schools{flex:none}.schools li{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}.schools li:last-child{border:0}
+.schools .sn{flex:1;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.schools .c{font-weight:800;color:var(--good);font-variant-numeric:tabular-nums}
+.last{display:flex;flex-wrap:wrap;gap:8px}.last img{width:40px;height:40px;border-radius:50%}
+.empty{color:var(--muted);padding:14px 0;border:0!important}
+.foot{flex:none;color:var(--muted);font-size:.72em;display:flex;justify-content:space-between;gap:12px}
+@media(max-width:800px){ body{overflow:auto;height:auto} .grid{grid-template-columns:1fr} .scroll{max-height:none;mask-image:none} }
 </style></head><body>
-<header><img src="img/logo-imi.webp" alt=""><h1>Рейтинг квеста ИМИ<small>Три острова — один штамп · сегодня</small></h1></header>
+<header><img src="img/logo-imi.webp" alt=""><h1>Рейтинг квеста ИМИ<small>Три острова — один штамп · сегодня</small></h1><button class="tbtn" id="theme" type="button">☀️ Светлая</button></header>
 <div class="grid">
-  <section class="card"><h2>Самые быстрые</h2><ol id="top"><li class="empty">Пока никто не дошёл до вершины — будь первым!</li></ol></section>
-  <section class="card">
-    <div class="stat"><div class="big" id="total">0</div><div class="lbl">прошли квест сегодня</div></div>
-    <div class="stat"><div class="big" id="hard" style="color:#ff7a59">0</div><div class="lbl">прошли все острова по сложным тропам</div></div>
-    <div class="stat"><h2>Школы</h2><ol class="schools" id="schools"><li class="empty">Пока пусто</li></ol></div>
-    <div class="stat"><h2>Только что финишировали</h2><div class="last" id="last"></div></div>
+  <section class="card"><h2>Самые быстрые</h2><div class="scroll" id="sc"><ol id="top"><li class="empty">Пока никто не дошёл до вершины — будь первым!</li></ol></div></section>
+  <section class="card side">
+    <div class="nums"><div><div class="big" id="total">0</div><div class="lbl">прошли квест сегодня</div></div>
+      <div><div class="big hot" id="hard">0</div><div class="lbl">все острова по сложным тропам</div></div></div>
+    <div><h2>Школы</h2><ol class="schools" id="schools"><li class="empty">Пока пусто</li></ol></div>
+    <div><h2>Только что финишировали</h2><div class="last" id="last"></div></div>
   </section>
 </div>
-<div class="foot" id="foot">Обновляется автоматически</div>
+<div class="foot"><span id="foot">Обновляется автоматически</span><span>Данные участников удаляются после форума (20.12.2026)</span></div>
 <script src="js/config.js"></script>
 <script>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -44,11 +63,23 @@ async function load(){
   try{
     const d=await (await fetch(CONFIG.rankUrl+"?board=1&t="+Date.now())).json();
     document.getElementById("total").textContent=d.total; document.getElementById("hard").textContent=d.hard;
-    if(d.top.length) document.getElementById("top").innerHTML=d.top.map((r,i)=>`<li><span class="n">${i+1}</span><img class="a" src="${ava(r.ava)}" alt=""><span class="nm">${esc(r.name)}${r.school?`<span class="sch">🏫 ${esc(r.school)}</span>`:""}</span><span class="dots">${r.paths.split(",").map(p=>`<i class="${esc(p)}"></i>`).join("")}</span><span class="t">${mmss(r.sec)}</span></li>`).join("");
+    if(d.top.length) document.getElementById("top").innerHTML=d.top.map((r,i)=>`<li><span class="n">${i+1}</span><img class="a" src="${ava(r.ava)}" alt=""><span class="nm"><b>${esc(r.name)}</b>${r.school?`<span class="sch">🏫 ${esc(r.school)}</span>`:""}</span><span class="dots">${r.paths.split(",").map(p=>`<i class="${esc(p)}"></i>`).join("")}</span><span class="t">${mmss(r.sec)}</span></li>`).join("");
     document.getElementById("last").innerHTML=d.last.map(r=>`<img src="${ava(r.ava)}" alt="${esc(r.name)}" title="${esc(r.name)}${r.school?" · "+esc(r.school):""}">`).join("");
-    if(d.schools&&d.schools.length) document.getElementById("schools").innerHTML=d.schools.map(x=>`<li><span class="sn">🏫 ${esc(x.school)}</span><span class="c">${x.n}</span></li>`).join("");
+    if(d.schools&&d.schools.length) document.getElementById("schools").innerHTML=d.schools.slice(0,4).map(x=>`<li><span class="sn">🏫 ${esc(x.school)}</span><span class="c">${x.n}</span></li>`).join("");
     f.textContent="Обновлено в "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
   }catch(e){ f.textContent="Нет связи с таблицей — пробую снова…"; }
 }
 load(); setInterval(load,15000);
+/* тема */
+const tb=document.getElementById("theme");
+const setT=l=>{ document.documentElement.classList.toggle("light",l); tb.textContent=l?"🌙 Тёмная":"☀️ Светлая"; try{localStorage.setItem("imi_board_theme",l?"light":"dark")}catch(e){} };
+setT(document.documentElement.classList.contains("light")); tb.onclick=()=>setT(!document.documentElement.classList.contains("light"));
+/* автопрокрутка списка, если не влезает: медленно вниз, пауза, наверх. Касание/мышь — пауза */
+const sc=document.getElementById("sc"); let hold=0, dir=1, pause=60;
+["pointerenter","touchstart","wheel"].forEach(ev=>sc.addEventListener(ev,()=>hold=Date.now()+8000,{passive:true}));
+setInterval(()=>{ if(Date.now()<hold || sc.scrollHeight<=sc.clientHeight+2) return;
+  if(pause>0){pause--;return;}
+  sc.scrollTop+=1;
+  if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1){ pause=80; setTimeout(()=>{sc.scrollTop=0;},2500); }
+},40);
 </script></body></html>

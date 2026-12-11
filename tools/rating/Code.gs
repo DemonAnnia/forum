@@ -1,7 +1,7 @@
 /**
  * Рейтинг квеста ИМИ — Google Apps Script.
  * Вставить в Таблицу: Расширения → Apps Script, заменить всё этим кодом, Развернуть → Веб-приложение.
- * Храним имя, фамилию, школу, героя, время и тропы. На экран рейтинга уходят только имя, первая буква фамилии и школа.
+ * Храним имя, фамилию, школу, героя, время и тропы. На экран рейтинга уходят имя, фамилия и школа. После форума (20.12.2026) все данные удаляются: функция cleanup().
  */
 const SHEET = "Результаты";
 const HEAD = ["id","Имя","Герой","Старт","Финиш","Секунд","Тропы","Ошибок","Записано","Фамилия","Школа"];
@@ -35,7 +35,7 @@ function rows_() {
   const today = Utilities.formatDate(new Date(), "Europe/Moscow", "yyyy-MM-dd");
   return v.filter(r => r[4] && Utilities.formatDate(new Date(r[4]), "Europe/Moscow", "yyyy-MM-dd") === today)
           .map(r => ({id: String(r[0]), name: r[1], ava: r[2], sec: Number(r[5]) || 0, paths: String(r[6]), finish: new Date(r[4]).getTime(),
-                         ini: String(r[9] || "").trim().charAt(0).toUpperCase(), school: String(r[10] || "")}));
+                         fam: String(r[9] || "").trim(), school: String(r[10] || "")}));
 }
 
 function doGet(e) {
@@ -49,9 +49,9 @@ function doGet(e) {
   const hard = rows.filter(r => r.paths === "hard,hard,hard");
   return out_({
     total: rows.length,
-    top: ranked.slice(0, 10).map(r => ({name: r.name + (r.ini ? " " + r.ini + "." : ""), school: r.school, ava: r.ava, sec: r.sec, paths: r.paths})),
+    top: ranked.slice(0, 60).map(r => ({name: (r.name + " " + r.fam).trim(), school: r.school, ava: r.ava, sec: r.sec, paths: r.paths})),
     hard: hard.length,
-    last: rows.sort((a, b) => b.finish - a.finish).slice(0, 6).map(r => ({name: r.name + (r.ini ? " " + r.ini + "." : ""), school: r.school, ava: r.ava})),
+    last: rows.sort((a, b) => b.finish - a.finish).slice(0, 6).map(r => ({name: (r.name + " " + r.fam).trim(), school: r.school, ava: r.ava})),
     schools: schools_(rows)
   });
 }
@@ -65,3 +65,9 @@ function schools_(rows) {
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/** Удаляет все результаты (оставляет заголовок). Запустить вручную после форума или поставить триггер. */
+function cleanup() {
+  const sh = sheet_();
+  if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
+}
