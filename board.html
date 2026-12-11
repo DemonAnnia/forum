@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head>
-<script>try{const q=new URLSearchParams(location.search).get("theme");const t=q||localStorage.getItem("imi_board_theme")||"dark";if(t==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+<script>try{const q=new URLSearchParams(location.search).get("theme");const t=q||localStorage.getItem("imi_board_theme")||"dark";if(q)localStorage.setItem("imi_board_theme",q);if(t==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Рейтинг квеста ИМИ</title>
 <link rel="icon" href="img/logo-imi.webp">
@@ -24,7 +24,7 @@ h1{margin:0;font-size:clamp(1.4em,4.2vh,2em);flex:1}h1 small{display:block;font-
 h2{margin:0 0 8px;font-size:.95em;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;flex:none}
 .scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scroll-behavior:auto;mask-image:linear-gradient(#000 92%,transparent)}
 ol{list-style:none;margin:0;padding:0}
-#top li{display:flex;align-items:center;gap:14px;padding:clamp(5px,1vh,9px) 0;border-bottom:1px solid var(--line)}#top li:last-child{border:0}
+#top li{display:flex;align-items:center;gap:14px;padding:clamp(5px,1vh,9px) 12px;border-radius:14px;border-bottom:1px solid var(--line)}#top li:last-child{border:0}
 .n{width:2em;text-align:center;font-weight:800;color:var(--n);font-size:1.15em;flex:none}
 #top li:nth-child(1) .n{color:var(--good)}#top li:nth-child(1) .n::after{content:" 🏆";font-size:.7em}
 .a{width:clamp(40px,6.5vh,56px);height:clamp(40px,6.5vh,56px);border-radius:50%;object-fit:cover;flex:none}
@@ -38,7 +38,7 @@ ol{list-style:none;margin:0;padding:0}
 .schools{flex:none}.schools li{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}.schools li:last-child{border:0}
 .schools .sn{flex:1;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.schools .c{font-weight:800;color:var(--good);font-variant-numeric:tabular-nums}
 .last{display:flex;flex-wrap:wrap;gap:8px}.last img{width:40px;height:40px;border-radius:50%}
-#top li.me{margin:6px -12px;padding-left:12px;padding-right:12px;border-radius:14px;border-bottom-color:transparent;background:color-mix(in srgb,var(--sky) 14%,transparent);box-shadow:inset 0 0 0 2px var(--sky)}
+#top li.me{margin:5px 0;border-bottom-color:transparent;background:color-mix(in srgb,var(--sky) 14%,transparent);box-shadow:inset 0 0 0 2px var(--sky)}
 #top li:has(+ li.me){border-bottom-color:transparent}
 #top li.me .nm b::after{content:" — это ты";color:var(--muted);font-weight:500;font-size:.8em}
 .empty{color:var(--muted);padding:14px 0;border:0!important}

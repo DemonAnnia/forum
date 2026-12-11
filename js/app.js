@@ -400,7 +400,7 @@ function renderFinal(){
       <div class="rk-me"><span class="rk-place">${d.place}</span><div><b>Ты ${d.place}-й из ${d.total}</b><small>по времени прохождения: ${mmss(Math.round((S.finishedAt-S.startedAt)/1000))}</small></div></div>
       ${d.school&&d.school.n>0?`<div class="rk-sch">🏫 <b>${esc(d.school.school)}</b>: ${d.school.n>1?`ты ${d.school.place}-й из ${d.school.n} в своей школе`:"ты пока первый из своей школы — зови друзей!"}</div>`:""}
       <ol class="rk-top">${(d.top||[]).map((r,i)=>`<li><span>${medal[i]}</span><img src="${HEROES.some(h=>h.id===r.ava)?heroImg(r.ava):IMG.imi}" alt=""><b>${esc(r.name)}</b><small>${esc(r.school||"")}</small><span class="rk-t">${mmss(r.sec)}</span></li>`).join("")}</ol>
-      <a class="btn secondary rk-all" href="board.html?me=${encodeURIComponent(S.rankId)}">Весь рейтинг →</a>`;
+      <a class="btn secondary rk-all" href="board.html?me=${encodeURIComponent(S.rankId)}&theme=${document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}">Весь рейтинг →</a>`;
     c.classList.remove("hidden"); };
   if(S.rankCache) drawRank(S.rankCache);                       // сразу из памяти — без мигания при возврате назад
   Rank.place(!!S.rankCache).then(d=>{ if(d&&d.place){ S.rankCache=d; save(); drawRank(d); } });
