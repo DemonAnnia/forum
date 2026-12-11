@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Рейтинг квеста ИМИ</title>
+<link rel="icon" href="img/logo-imi.webp">
+<style>
+:root{--ink:#1e3d61;--blue:#2b619a;--sky:#3a8fc4;--teal:#2a9d8f;--bg:#0c1622;--card:#132233;--text:#e6eef7;--muted:#9db0c6;--line:#24384f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 700px at 20% -10%,#1d3a5c,var(--bg));color:var(--text);
+font:clamp(16px,1.6vw,22px)/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:clamp(16px,3vw,40px)}
+header{display:flex;align-items:center;gap:16px;margin-bottom:24px}header img{height:64px;border-radius:50%;background:#fff;padding:4px}
+h1{margin:0;font-size:2em}h1 small{display:block;font-size:.45em;color:var(--muted);font-weight:500}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:24px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 24px}
+h2{margin:0 0 12px;font-size:1.1em;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+ol{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
+.n{width:2em;text-align:center;font-weight:800;color:var(--sky);font-size:1.2em}li:nth-child(1) .n{color:#7fd8be}
+.a{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;background:#ffffff22}
+.nm{flex:1;font-weight:700;font-size:1.15em}.t{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.25em}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#2f8a5f}.dots i.mid{background:#c28a1e}.dots i.hard{background:#b4472a}
+.big{font-size:4em;font-weight:900;line-height:1;color:#7fd8be}.lbl{color:var(--muted)}
+.stat+.stat{margin-top:18px}.last{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.last img{width:44px;height:44px;border-radius:50%}
+.empty{color:var(--muted);padding:20px 0}.foot{margin-top:18px;color:var(--muted);font-size:.8em}
+</style></head><body>
+<header><img src="img/logo-imi.webp" alt=""><h1>Рейтинг квеста ИМИ<small>Три острова — один штамп · сегодня</small></h1></header>
+<div class="grid">
+  <section class="card"><h2>Самые быстрые</h2><ol id="top"><li class="empty">Пока никто не дошёл до вершины — будь первым!</li></ol></section>
+  <section class="card">
+    <div class="stat"><div class="big" id="total">0</div><div class="lbl">прошли квест сегодня</div></div>
+    <div class="stat"><div class="big" id="hard" style="color:#ff7a59">0</div><div class="lbl">прошли все острова по сложным тропам</div></div>
+    <div class="stat"><h2>Только что финишировали</h2><div class="last" id="last"></div></div>
+  </section>
+</div>
+<div class="foot" id="foot">Обновляется автоматически</div>
+<script src="js/config.js"></script>
+<script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ava=id=>HEROES.some(h=>h.id===id)?heroImg(id):"img/logo-imi.webp";
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+async function load(){
+  const f=document.getElementById("foot");
+  if(!CONFIG.rankUrl){ f.textContent="Рейтинг не подключён: впиши rankUrl в js/config.js"; return; }
+  try{
+    const d=await (await fetch(CONFIG.rankUrl+"?board=1&t="+Date.now())).json();
+    document.getElementById("total").textContent=d.total; document.getElementById("hard").textContent=d.hard;
+    if(d.top.length) document.getElementById("top").innerHTML=d.top.map((r,i)=>`<li><span class="n">${i+1}</span><img class="a" src="${ava(r.ava)}" alt=""><span class="nm">${esc(r.name)}</span><span class="dots">${r.paths.split(",").map(p=>`<i class="${esc(p)}"></i>`).join("")}</span><span class="t">${mmss(r.sec)}</span></li>`).join("");
+    document.getElementById("last").innerHTML=d.last.map(r=>`<img src="${ava(r.ava)}" alt="${esc(r.name)}" title="${esc(r.name)}">`).join("");
+    f.textContent="Обновлено в "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+  }catch(e){ f.textContent="Нет связи с таблицей — пробую снова…"; }
+}
+load(); setInterval(load,15000);
+</script></body></html>

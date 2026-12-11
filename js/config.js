@@ -2,7 +2,7 @@
    Настройки квеста ИМИ МПГУ — всё, что можно менять без программирования
    ============================================================ */
 /* Номер версии — виден внизу меню. Менять при каждом обновлении вместе с CACHE в sw.js */
-const VERSION = "v23 · 11.12";
+const VERSION = "v24 · 11.12";
 
 const CONFIG = {
   // ссылки на финальном экране (первая — главная, выделена)
@@ -13,6 +13,8 @@ const CONFIG = {
     {title:"СТЭМ ИМИ",           sub:"Telegram",  url:"https://t.me/stemsemya", img:"img/avatars/stemsemya.webp"},
     {title:"Футбол ИМИ",         sub:"ВКонтакте", url:"https://vk.ru/mathsoccer", img:"img/avatars/mathsoccer.webp"}
   ],
+  // Рейтинг: адрес веб-приложения Google Apps Script (см. tools/rating/README.md). Пусто — рейтинг выключен.
+  rankUrl: "",
   hintAfter: 5,                             // подсказка после N неверных ответов
   bonusEnabled: false                       // бонус за путь через сложные задачи (задел)
 };
@@ -43,3 +45,17 @@ const PATHS = {
   mid: {key:"mid",  n:2, label:"2 средние", short:"средние"},
   hard:{key:"hard", n:1, label:"1 сложная", short:"сложная"}
 };
+
+/* Персонажи-аватарки участников: картинки в img/heroes/<id>.webp */
+const HEROES = [
+  {id:"pi",     name:"Пи"},
+  {id:"inf",    name:"Бесконечность"},
+  {id:"tri",    name:"Треугольник"},
+  {id:"braces", name:"Скобки"},
+  {id:"cursor", name:"Курсор"},
+  {id:"robot",  name:"Робот"},
+  {id:"ask",    name:"Детектив"},
+  {id:"knight", name:"Конь"},
+  {id:"bulb",   name:"Лампочка"}
+];
+const heroImg = id => `img/heroes/${id}.webp`;

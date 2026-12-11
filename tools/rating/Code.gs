@@ -1,0 +1,56 @@
+/**
+ * Рейтинг квеста ИМИ — Google Apps Script.
+ * Вставить в Таблицу: Расширения → Apps Script, заменить всё этим кодом, Развернуть → Веб-приложение.
+ * Храним только имя (первое слово), героя, время и выбранные тропы. Ни телефонов, ни фамилий.
+ */
+const SHEET = "Результаты";
+const HEAD = ["id","Имя","Герой","Старт","Финиш","Секунд","Тропы","Ошибок","Записано"];
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(SHEET);
+  if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(HEAD); sh.setFrozenRows(1); }
+  return sh;
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const d = JSON.parse(e.postData.contents);
+    const sh = sheet_();
+    const ids = sh.getRange(1, 1, sh.getLastRow(), 1).getValues().flat();
+    if (ids.indexOf(String(d.id)) === -1) {
+      const clean = s => String(s == null ? "" : s).replace(/^[=+\-@]/, "'").slice(0, 40);
+      sh.appendRow([clean(d.id), clean(d.name), clean(d.ava),
+        d.start ? new Date(Number(d.start)) : "", new Date(Number(d.finish)),
+        Number(d.sec) || "", clean(d.paths), Number(d.errors) || 0, new Date()]);
+    }
+    return out_({ok: true});
+  } finally { lock.releaseLock(); }
+}
+
+function rows_() {
+  const v = sheet_().getDataRange().getValues().slice(1);
+  const today = Utilities.formatDate(new Date(), "Europe/Moscow", "yyyy-MM-dd");
+  return v.filter(r => r[4] && Utilities.formatDate(new Date(r[4]), "Europe/Moscow", "yyyy-MM-dd") === today)
+          .map(r => ({id: String(r[0]), name: r[1], ava: r[2], sec: Number(r[5]) || 0, paths: String(r[6]), finish: new Date(r[4]).getTime()}));
+}
+
+function doGet(e) {
+  const p = e.parameter || {};
+  const rows = rows_();
+  const ranked = rows.filter(r => r.sec > 0).sort((a, b) => a.sec - b.sec);
+  if (p.place) {
+    const i = ranked.findIndex(r => r.id === p.place);
+    return out_({place: i < 0 ? 0 : i + 1, total: ranked.length});
+  }
+  const hard = rows.filter(r => r.paths === "hard,hard,hard");
+  return out_({
+    total: rows.length,
+    top: ranked.slice(0, 10).map(r => ({name: r.name, ava: r.ava, sec: r.sec, paths: r.paths})),
+    hard: hard.length,
+    last: rows.sort((a, b) => b.finish - a.finish).slice(0, 6).map(r => ({name: r.name, ava: r.ava}))
+  });
+}
+
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

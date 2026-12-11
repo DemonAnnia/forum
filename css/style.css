@@ -346,3 +346,16 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 .lnk .lt{flex:1;min-width:0}
 .dr-link .ava{width:28px;height:28px}
 .dr-link b{flex:1;min-width:0}
+
+/* выбор героя */
+.ava-q{margin:14px 0 8px;font-size:1rem}
+.heroes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.hero{width:clamp(54px,15vw,68px);height:clamp(54px,15vw,68px);padding:0;border:3px solid transparent;border-radius:50%;background:none;cursor:pointer;
+  transition:transform .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.hero img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.hero:hover{transform:scale(1.06)}
+.hero.on{border-color:var(--gold);transform:scale(1.1);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.dr-ava img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.dr-ava:has(img){background:none}
+.fin-ava{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:-62px auto 8px;position:relative;
+  border:4px solid var(--card,#fff);box-shadow:0 4px 14px rgba(0,0,0,.25)}

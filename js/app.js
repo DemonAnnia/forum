@@ -16,7 +16,8 @@ function toggleTheme(){
   const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const next = cur==="dark" ? "light" : "dark"; applyTheme(next); safeSet(THEME_KEY,next);
 }
-function fresh(){ return {name:"", blocks:{}, view:{screen:"start"}, finishedAt:null}; }
+const randHero = () => HEROES[Math.floor(Math.random()*HEROES.length)].id;
+function fresh(){ return {name:"", ava:randHero(), blocks:{}, view:{screen:"start"}, startedAt:null, finishedAt:null}; }
 let S; try{ S = JSON.parse(safeGet(STORE)) || fresh(); }catch(e){ S = fresh(); }
 function save(){ safeSet(STORE, JSON.stringify(S)); }
 
@@ -54,7 +55,7 @@ let timers = [];
 function render(){
   timers.forEach(clearInterval); timers=[];
   let scr;
-  if (allDone()){ if(!S.finishedAt){ S.finishedAt=Date.now(); save(); } scr="final"; }
+  if (allDone()){ if(!S.finishedAt){ S.finishedAt=Date.now(); save(); Rank.submit(); } scr="final"; }
   else if (!S.name || S.view.screen==="start") scr="start";
   else scr = S.view.screen==="block" ? "block" : "hub";
   document.body.dataset.screen = scr;
@@ -108,6 +109,8 @@ function renderStart(){
   <section class="card">
     <label for="nm"><h2 style="margin-bottom:.4em">Как тебя зовут?</h2></label>
     <input type="text" id="nm" maxlength="40" autocomplete="given-name" enterkeyhint="go" placeholder="Имя" value="${esc(S.name)}">
+    <h3 class="ava-q">Выбери героя</h3>
+    <div class="heroes" role="radiogroup" aria-label="Аватарка">${HEROES.map(h=>`<button type="button" class="hero${h.id===S.ava?" on":""}" role="radio" aria-checked="${h.id===S.ava}" data-h="${h.id}" title="${h.name}"><img src="${heroImg(h.id)}" alt="${h.name}" width="64" height="64"></button>`).join("")}</div>
     <div id="nmErr" class="msg bad hidden">Введи имя — его увидит волонтёр, когда будет ставить штамп.</div>
     <div style="margin-top:12px"><button class="btn big" id="goBtn">Поехали →</button></div>
   </section>
@@ -121,7 +124,10 @@ function renderStart(){
   </section>`;
   const nm=document.getElementById("nm"), err=document.getElementById("nmErr");
   nm.oninput=()=>err.classList.add("hidden");
-  const start=()=>{ const v=nm.value.trim(); if(!v){ err.classList.remove("hidden"); nm.focus(); return; } S.name=v; go({screen:"hub"}); };
+  if(!HEROES.some(h=>h.id===S.ava)) S.ava=randHero();
+  app.querySelectorAll(".hero").forEach(b=>b.onclick=()=>{ S.ava=b.dataset.h; save();
+    app.querySelectorAll(".hero").forEach(x=>{ const on=x===b; x.classList.toggle("on",on); x.setAttribute("aria-checked",on); }); });
+  const start=()=>{ const v=nm.value.trim(); if(!v){ err.classList.remove("hidden"); nm.focus(); return; } S.name=v; if(!S.startedAt) S.startedAt=Date.now(); go({screen:"hub"}); };
   document.getElementById("goBtn").onclick=start; nm.onkeydown=e=>{ if(e.key==="Enter") start(); };
 }
 
@@ -337,6 +343,7 @@ function renderFinal(){
       <image href="${IMG.imi}" x="420" y="380" width="188" height="188" clip-path="url(#coinClip)" class="seal-img"/>
     </svg>`}
     <div style="padding:clamp(14px,3vw,26px)">
+      ${S.ava?`<img class="fin-ava" src="${heroImg(S.ava)}" alt="" width="96" height="96">`:""}
       <div class="big">Квест пройден!</div>
       <div class="name">${esc(S.name)}</div>
       <div class="clock" id="clock"></div>
@@ -344,6 +351,7 @@ function renderFinal(){
       ${CONFIG.bonusEnabled && allHard ? `<p><span class="tag hard">★ Все острова — по сложным тропам</span></p>` : ""}
       <p class="show"><b>Покажи этот экран волонтёру на стойке ИМИ — и штамп твой!</b></p>
       <p class="muted small">А потом — на следующую станцию 🏃</p>
+      <p class="muted small hidden" id="rankLine"></p>
     </div>
   </section>
   <section class="card"><h2>Оставайся на связи с ИМИ</h2>
@@ -351,7 +359,45 @@ function renderFinal(){
   </section>`;
   const tick=()=>{ const d=new Date(), c=document.getElementById("clock"); if(c) c.textContent=`${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
   tick(); timers.push(setInterval(tick,1000));
+  Rank.place().then(t=>{ const r=document.getElementById("rankLine"); if(t&&r){ r.textContent=t; r.classList.remove("hidden"); } });
 }
+
+/* ---------- рейтинг: отправка результата в Google Таблицу (с очередью, если нет сети) ---------- */
+const Rank = {
+  QKEY: "imi_rank_queue",
+  on(){ return !!(CONFIG.rankUrl); },
+  dev(){ let d=safeGet("imi_dev"); if(!d){ d=Math.random().toString(36).slice(2,10); safeSet("imi_dev",d); } return d; },
+  submit(){
+    if(!this.on() || !S.finishedAt) return;
+    const paths = BLOCKS.map(b=>S.blocks[b.key] ? S.blocks[b.key].path : "").join(",");
+    const errors = BLOCKS.reduce((a,b)=>a+(S.blocks[b.key]? S.blocks[b.key].wrong.reduce((x,y)=>x+y,0):0),0);
+    const row = {id:this.dev()+"-"+S.finishedAt, name:S.name.trim().split(/\s+/)[0].slice(0,20), ava:S.ava||"",
+      start:S.startedAt||"", finish:S.finishedAt, sec:S.startedAt?Math.round((S.finishedAt-S.startedAt)/1000):"", paths, errors};
+    S.rankId=row.id; save();
+    let q=[]; try{ q=JSON.parse(safeGet(this.QKEY)||"[]"); }catch(e){}
+    if(!q.some(x=>x.id===row.id)) q.push(row);
+    safeSet(this.QKEY, JSON.stringify(q)); this.flush();
+  },
+  flush(){
+    if(!this.on() || !navigator.onLine) return;
+    let q=[]; try{ q=JSON.parse(safeGet(this.QKEY)||"[]"); }catch(e){}
+    q.forEach(row=>{
+      fetch(CONFIG.rankUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(row)})
+        .then(()=>{ let r=[]; try{ r=JSON.parse(safeGet(this.QKEY)||"[]"); }catch(e){} safeSet(this.QKEY, JSON.stringify(r.filter(x=>x.id!==row.id))); })
+        .catch(()=>{});
+    });
+  },
+  async place(){
+    if(!this.on() || !S.rankId) return "";
+    try{
+      await new Promise(r=>setTimeout(r,1500));
+      const d = await (await fetch(CONFIG.rankUrl+"?place="+encodeURIComponent(S.rankId))).json();
+      return d && d.place ? `Ты ${d.place}-й по скорости сегодня из ${d.total} 🏆` : "";
+    }catch(e){ return ""; }
+  }
+};
+addEventListener("online", ()=>Rank.flush());
+setTimeout(()=>Rank.flush(), 3000);
 
 /* ---------- подсказки про меню: всплывают время от времени ---------- */
 const HINTS = [
@@ -402,7 +448,7 @@ function renderDrawer(openHow=false){
   const started = !!S.name, done = BLOCKS.filter(b=>blockDone(b.key)).length;
   const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";
   document.getElementById("drawerBody").innerHTML = `
-    ${started ? `<div class="dr-sec"><div class="dr-who"><span class="dr-ava">${esc(S.name.trim()[0]||"?").toUpperCase()}</span>
+    ${started ? `<div class="dr-sec"><div class="dr-who"><span class="dr-ava">${S.ava?`<img src="${heroImg(S.ava)}" alt="">`:esc(S.name.trim()[0]||"?").toUpperCase()}</span>
         <div><b>${esc(S.name)}</b><div class="dr-bar">${BLOCKS.map(b=>`<i class="${blockDone(b.key)?"done":S.blocks[b.key]?"on":""}"></i>`).join("")}</div>
         <small>Островов пройдено: ${done} из 3</small></div></div>
       <button class="dr-item" data-go="hub"><span>🗺</span>Карта</button>
