@@ -22,7 +22,7 @@ h1{margin:0;font-size:clamp(1.4em,4.2vh,2em);flex:1}h1 small{display:block;font-
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(12px,2vh,20px) clamp(14px,1.6vw,24px);min-height:0;display:flex;flex-direction:column;box-shadow:0 2px 10px #0000000d}
 .side{overflow:hidden;gap:clamp(8px,1.8vh,18px)}
 h2{margin:0 0 8px;font-size:.95em;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;flex:none}
-.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scroll-behavior:auto;mask-image:linear-gradient(#000 92%,transparent)}
+.scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scroll-behavior:auto;mask-image:linear-gradient(#000 92%,transparent)}
 ol{list-style:none;margin:0;padding:0}
 #top li{display:flex;align-items:center;gap:14px;padding:clamp(5px,1vh,9px) 12px;border-radius:14px;border-bottom:1px solid var(--line)}#top li:last-child{border:0}
 .n{width:2em;text-align:center;font-weight:800;color:var(--n);font-size:1.15em;flex:none}
@@ -43,9 +43,16 @@ ol{list-style:none;margin:0;padding:0}
 #top li.me .nm b::after{content:" — это ты";color:var(--muted);font-weight:500;font-size:.8em}
 .empty{color:var(--muted);padding:14px 0;border:0!important}
 .foot{flex:none;color:var(--muted);font-size:.72em;display:flex;justify-content:space-between;gap:12px}
-@media(max-width:800px){ body{overflow:auto;height:auto} .grid{grid-template-columns:1fr} .scroll{max-height:none;mask-image:none} }
+.hbtns{display:flex;gap:8px;align-items:center}
+.grid>*{min-width:0} .grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.tbtn{white-space:nowrap}
+#top li>*{min-width:0}
+@media(max-width:800px){ body{overflow-x:hidden;overflow-y:auto;height:auto} .grid{grid-template-columns:minmax(0,1fr)} .scroll{max-height:none;mask-image:none}
+  header{gap:10px} header img{height:46px} h1{font-size:1.35em;flex:1 1 0;min-width:0} h1 small{font-size:.55em}
+  .hbtns{flex:1 1 100%} .hbtns .tbtn{flex:1 1 0;text-align:center;padding:9px 10px}
+  #top li{gap:10px;padding-left:8px;padding-right:8px} .dots{display:none} .a{width:40px;height:40px} .n{width:1.4em} }
 </style></head><body>
-<header><img src="img/logo-imi.webp" alt=""><h1>Рейтинг квеста ИМИ<small>Три острова — один штамп · сегодня</small></h1><a class="tbtn back hidden" id="back" href="./">← К моему результату</a><button class="tbtn" id="theme" type="button">☀️ Светлая</button></header>
+<header><img src="img/logo-imi.webp" alt=""><h1>Рейтинг квеста ИМИ<small>Три острова — один штамп · сегодня</small></h1><div class="hbtns"><a class="tbtn back hidden" id="back" href="./">← К моему результату</a><button class="tbtn" id="theme" type="button">☀️ Светлая</button></div></header>
 <div class="grid">
   <section class="card"><h2>Самые быстрые</h2><div class="scroll" id="sc"><ol id="top"><li class="empty">Пока никто не дошёл до вершины — будь первым!</li></ol></div></section>
   <section class="card side">
