@@ -1,5 +1,5 @@
 /* цвета «картографии» — одинаковые в обеих темах, под стиль рисунков */
-:root{ --ink:#1e3d61; --parch:#f2f7fc; --gold:#3a8fc4; --sage:#2a9d8f; --t-easy:#2f8a5f; --t-mid:#c28a1e; --t-hard:#b4472a; }
+:root{ --ink:#4a3418; --parch:#f6ead0; --gold:#c9a24b; --sage:#5d8a4f; --t-easy:#2f8a5f; --t-mid:#c28a1e; --t-hard:#b4472a; }
 :root{
   --bg:#eef3f8; --card:#ffffff; --text:#14263d; --muted:#53657c; --border:#d5dfea;
   --navy:#2b619a; --teal:#2aa9a2; --accent:#2b619a; --accent-text:#ffffff; --accent-soft:#e3edf7;
@@ -354,7 +354,7 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
   transition:transform .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
 .hero img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .hero:hover{transform:scale(1.06)}
-.hero.on{border-color:var(--gold);transform:scale(1.1);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.hero.on{border-color:var(--accent);transform:scale(1.1);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
 .dr-ava img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 .dr-ava:has(img){background:none}
 .fin-ava{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:-62px auto 8px;position:relative;
