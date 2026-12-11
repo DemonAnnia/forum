@@ -111,13 +111,14 @@ function renderStart(){
     <div class="fields">
       <label class="fld"><span>Имя</span><input type="text" id="nm" maxlength="30" autocomplete="given-name" enterkeyhint="next" placeholder="Имя" value="${esc(S.name)}"></label>
       <label class="fld"><span>Фамилия</span><input type="text" id="sn" maxlength="40" autocomplete="family-name" enterkeyhint="next" placeholder="Фамилия" value="${esc(S.surname||"")}"></label>
-      <label class="fld wide"><span>Школа</span><input type="text" id="sc" maxlength="60" autocomplete="off" enterkeyhint="go" role="combobox" aria-autocomplete="list" aria-controls="scList" placeholder="Номер или название — подскажем" value="${esc(S.school||"")}"><div class="sc-list hidden" id="scList" role="listbox"></div><small class="sc-hint" id="scHint"></small></label>
+      <label class="fld wide"><span>Школа</span><input type="text" id="sc" maxlength="60" autocomplete="off" enterkeyhint="go" role="combobox" aria-autocomplete="list" aria-controls="scList" placeholder="Номер или название школы" value="${esc(S.school||"")}"><div class="sc-list hidden" id="scList" role="listbox"></div><small class="sc-hint" id="scHint"></small></label>
     </div>
-    <p class="muted small privacy">🔒 Имя, фамилию и школу мы используем только для рейтинга квеста и выдачи призов на форуме: они видны организаторам ИМИ МПГУ и на экране рейтинга у стойки. <b>После 19 декабря 2026 года все данные будут удалены.</b> Нажимая «Поехали», ты соглашаешься с этим.</p>
     <h3 class="ava-q">Выбери героя</h3>
     <div class="heroes" role="radiogroup" aria-label="Аватарка">${HEROES.map(h=>`<button type="button" class="hero${h.id===S.ava?" on":""}" role="radio" aria-checked="${h.id===S.ava}" data-h="${h.id}" title="${h.name}"><img src="${heroImg(h.id)}" alt="${h.name}" width="64" height="64"></button>`).join("")}</div>
     <div id="nmErr" class="msg bad hidden">Заполни имя, фамилию и школу — их увидит волонтёр, когда будет ставить штамп.</div>
     <div style="margin-top:12px"><button class="btn big" id="goBtn">Поехали →</button></div>
+    <details class="privacy"><summary>🔒 Данные — только для рейтинга, удалим 20.12</summary>
+      <p>Имя, фамилию и школу видят организаторы ИМИ МПГУ и экран рейтинга у стойки. Они нужны для рейтинга квеста и выдачи призов. <b>После 19 декабря 2026 года все данные будут удалены.</b> Нажимая «Поехали», ты соглашаешься с этим.</p></details>
   </section>
   <section class="card how">
     <h2>Как это работает</h2>
