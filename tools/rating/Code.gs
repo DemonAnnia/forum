@@ -43,17 +43,28 @@ function doGet(e) {
   const rows = rows_();
   const ranked = rows.filter(r => r.sec > 0).sort((a, b) => a.sec - b.sec);
   if (p.place) {
-    const i = ranked.findIndex(r => r.id === p.place);
-    return out_({place: i < 0 ? 0 : i + 1, total: ranked.length});
+    const i = ranked.findIndex(r => r.id === p.place), me = ranked[i];
+    const fmt = r => ({name: (r.name + " " + r.fam).trim(), school: r.school, ava: r.ava, sec: r.sec});
+    let sch = null;
+    if (me && me.school) {
+      const k = schoolKey_(me.school), mates = ranked.filter(r => schoolKey_(r.school) === k);
+      sch = {school: me.school, n: mates.length, place: mates.findIndex(r => r.id === me.id) + 1, best: fmt(mates[0])};
+    }
+    return out_({place: i < 0 ? 0 : i + 1, total: ranked.length, top: ranked.slice(0, 3).map(fmt), school: sch});
   }
   const hard = rows.filter(r => r.paths === "hard,hard,hard");
   return out_({
     total: rows.length,
-    top: ranked.slice(0, 60).map(r => ({name: (r.name + " " + r.fam).trim(), school: r.school, ava: r.ava, sec: r.sec, paths: r.paths})),
+    top: ranked.slice(0, 60).map(r => ({id: r.id, name: (r.name + " " + r.fam).trim(), school: r.school, ava: r.ava, sec: r.sec, paths: r.paths})),
     hard: hard.length,
     last: rows.sort((a, b) => b.finish - a.finish).slice(0, 6).map(r => ({name: (r.name + " " + r.fam).trim(), school: r.school, ava: r.ava})),
     schools: schools_(rows)
   });
+}
+
+function schoolKey_(k) {
+  const num = (String(k || "").match(/\d+/) || [])[0];
+  return num ? "#" + num : String(k || "").toLowerCase().replace(/ё/g, "е").replace(/[«»"]/g, "");
 }
 
 function schools_(rows) {

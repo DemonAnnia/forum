@@ -287,7 +287,7 @@ function renderTask(bk, st, idx, b){
     </div>
     <div id="msg" class="msg hidden" role="status"></div>
     <div id="hint" class="hint ${wrong>=CONFIG.hintAfter?"":"hidden"}"><b>Подсказка:</b> ${t.h}</div>
-    <div class="task-foot"><button class="linkbtn" id="swap">↻ Другая задача</button><button class="linkbtn" id="change">Сменить тропу</button></div>
+    <div class="task-foot">${(S.swaps||{})[bk] ? "" : `<button class="linkbtn" id="swap" title="Можно один раз на острове">↻ Другая задача · 1 раз</button>`}<button class="linkbtn" id="change">Сменить тропу</button></div>
     <div id="changeBox" class="confirm hidden"><p>Решённые задачи этого острова не сохранятся. Сменить тропу?</p>
       <div class="row"><button class="btn" id="chYes">Да, сменить</button><button class="btn secondary" id="chNo">Остаться</button></div></div>
   </section>`;
@@ -314,13 +314,18 @@ function renderTask(bk, st, idx, b){
   };
   document.getElementById("check").onclick=check; ans.onkeydown=e=>{ if(e.key==="Enter") check(); };
   // «Другая задача»: меняем только текущую нерешённую на случайную того же уровня; решённые остаются
-  document.getElementById("swap").onclick=()=>{
+  const swapBtn=document.getElementById("swap");
+  if(swapBtn) swapBtn.onclick=()=>{
+    if((S.swaps||{})[bk]) return;
     st.seen = st.seen || [...st.tasks];
     let pool = TASKS.filter(x=>x.id.startsWith(bk+"-") && x.level===st.path && !st.tasks.includes(x.id) && !st.seen.includes(x.id)).map(x=>x.id);
     if (!pool.length){ st.seen=[...st.tasks]; pool = TASKS.filter(x=>x.id.startsWith(bk+"-") && x.level===st.path && !st.tasks.includes(x.id)).map(x=>x.id); }
     if (!pool.length) return;
     const nid = pool[Math.floor(Math.random()*pool.length)];
-    st.tasks[idx]=nid; st.seen.push(nid); st.wrong[idx]=0; save(); render();
+    st.tasks[idx]=nid; st.seen.push(nid); st.wrong[idx]=0;
+    S.swaps=S.swaps||{}; S.swaps[bk]=1;
+    S.dealt=S.dealt||{}; S.dealt[bk]=S.dealt[bk]||{}; S.dealt[bk][st.path]=[...st.tasks];
+    save(); render();
   };
   document.getElementById("change").onclick=()=>document.getElementById("changeBox").classList.remove("hidden");
   document.getElementById("chNo").onclick=()=>document.getElementById("changeBox").classList.add("hidden");
@@ -341,7 +346,10 @@ function burst(host){
 
 function choosePath(bk, pk){
   const P=PATHS[pk];
-  S.blocks[bk]={path:pk, tasks:pick(bk,pk,P.n), solved:Array(P.n).fill(false), wrong:Array(P.n).fill(0)};
+  S.dealt=S.dealt||{}; S.dealt[bk]=S.dealt[bk]||{};
+  const tasks = S.dealt[bk][pk] || pick(bk,pk,P.n);
+  S.dealt[bk][pk]=tasks;
+  S.blocks[bk]={path:pk, tasks:[...tasks], solved:Array(P.n).fill(false), wrong:Array(P.n).fill(0)};
   save(); render();
 if ("serviceWorker" in navigator && location.protocol==="https:"){
   navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
@@ -378,15 +386,22 @@ function renderFinal(){
       ${CONFIG.bonusEnabled && allHard ? `<p><span class="tag hard">★ Все острова — по сложным тропам</span></p>` : ""}
       <p class="show"><b>Покажи этот экран волонтёру на стойке ИМИ — и штамп твой!</b></p>
       <p class="muted small">А потом — на следующую станцию 🏃</p>
-      <p class="muted small hidden" id="rankLine"></p>
     </div>
   </section>
+  ${Rank.on()?`<section class="card rank-card hidden" id="rankCard"></section>`:""}
   <section class="card"><h2>Оставайся на связи с ИМИ</h2>
     <div class="links">${CONFIG.links.map((l,k)=>`<a class="lnk${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener">${l.img?`<img class="ava" src="${l.img}" alt="" width="40" height="40" loading="lazy">`:""}<span class="lt"><b>${esc(l.title)}</b><small>${esc(l.sub)}</small></span><span aria-hidden="true">→</span></a>`).join("")}</div>
   </section>`;
   const tick=()=>{ const d=new Date(), c=document.getElementById("clock"); if(c) c.textContent=`${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
   tick(); timers.push(setInterval(tick,1000));
-  Rank.place().then(t=>{ const r=document.getElementById("rankLine"); if(t&&r){ r.textContent=t; r.classList.remove("hidden"); } });
+  Rank.place().then(d=>{ const c=document.getElementById("rankCard"); if(!c||!d||!d.place) return;
+    const mmss=s=>`${Math.floor(s/60)}:${two(s%60)}`, medal=["🥇","🥈","🥉"];
+    c.innerHTML=`<h2>Рейтинг сегодня</h2>
+      <div class="rk-me"><span class="rk-place">${d.place}</span><div><b>Ты ${d.place}-й из ${d.total}</b><small>по времени прохождения: ${mmss(Math.round((S.finishedAt-S.startedAt)/1000))}</small></div></div>
+      ${d.school&&d.school.n>0?`<div class="rk-sch">🏫 <b>${esc(d.school.school)}</b>: ${d.school.n>1?`ты ${d.school.place}-й из ${d.school.n} в своей школе`:"ты пока первый из своей школы — зови друзей!"}</div>`:""}
+      <ol class="rk-top">${(d.top||[]).map((r,i)=>`<li><span>${medal[i]}</span><img src="${HEROES.some(h=>h.id===r.ava)?heroImg(r.ava):IMG.imi}" alt=""><b>${esc(r.name)}</b><small>${esc(r.school||"")}</small><span class="rk-t">${mmss(r.sec)}</span></li>`).join("")}</ol>
+      <a class="btn secondary rk-all" href="board.html?me=${encodeURIComponent(S.rankId)}">Весь рейтинг →</a>`;
+    c.classList.remove("hidden"); });
 }
 
 /* ---------- рейтинг: отправка результата в Google Таблицу (с очередью, если нет сети) ---------- */
@@ -415,12 +430,12 @@ const Rank = {
     });
   },
   async place(){
-    if(!this.on() || !S.rankId) return "";
+    if(!this.on() || !S.rankId || !S.startedAt) return null;
     try{
       await new Promise(r=>setTimeout(r,1500));
       const d = await (await fetch(CONFIG.rankUrl+"?place="+encodeURIComponent(S.rankId))).json();
-      return d && d.place ? `Ты ${d.place}-й по скорости сегодня из ${d.total} 🏆` : "";
-    }catch(e){ return ""; }
+      return d && d.place ? d : null;
+    }catch(e){ return null; }
   }
 };
 addEventListener("online", ()=>Rank.flush());
