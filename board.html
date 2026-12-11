@@ -44,6 +44,9 @@ ol{list-style:none;margin:0;padding:0}
 .empty{color:var(--muted);padding:14px 0;border:0!important}
 .foot{flex:none;color:var(--muted);font-size:.72em;display:flex;justify-content:space-between;gap:12px}
 .hbtns{display:flex;gap:8px;align-items:center}
+.x{flex:none;border:0;background:#d9542f;color:#fff;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer;font-size:14px}
+.lx{position:relative;display:inline-block}.lx .x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;font-size:11px}
+.adm{background:#d9542f;color:#fff;border-radius:999px;padding:6px 12px;font-size:.75em;font-weight:700}
 .grid>*{min-width:0} .grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 .tbtn{white-space:nowrap}
 #top li>*{min-width:0}
@@ -52,7 +55,7 @@ ol{list-style:none;margin:0;padding:0}
   .hbtns{flex:1 1 100%} .hbtns .tbtn{flex:1 1 0;text-align:center;padding:9px 10px}
   #top li{gap:10px;padding-left:8px;padding-right:8px} .dots{display:none} .a{width:40px;height:40px} .n{width:1.4em} }
 </style></head><body>
-<header><img src="img/logo-imi.webp" alt=""><h1>Рейтинг квеста ИМИ<small>Три острова — один штамп · сегодня</small></h1><div class="hbtns"><a class="tbtn back hidden" id="back" href="./">← К моему результату</a><button class="tbtn" id="theme" type="button">☀️ Светлая</button></div></header>
+<header><img src="img/logo-imi.webp" alt=""><h1>Рейтинг квеста ИМИ<small>Три острова — один штамп · сегодня</small></h1><div class="hbtns"><span class="adm hidden" id="adm">Модерация: ✕ — скрыть</span><a class="tbtn back hidden" id="back" href="./">← К моему результату</a><button class="tbtn" id="theme" type="button">☀️ Светлая</button></div></header>
 <div class="grid">
   <section class="card"><h2>Самые быстрые</h2><div class="scroll" id="sc"><ol id="top"><li class="empty">Пока никто не дошёл до вершины — будь первым!</li></ol></div></section>
   <section class="card side">
@@ -67,6 +70,13 @@ ol{list-style:none;margin:0;padding:0}
 <script src="js/config.js"></script>
 <script>
 const ME=new URLSearchParams(location.search).get("me")||"";
+const ADMIN=new URLSearchParams(location.search).get("admin")||"";
+async function hideRow(id,name){
+  if(!confirm(`Скрыть «${name}» с экрана рейтинга?`)) return;
+  try{ await fetch(CONFIG.rankUrl+"?hide="+encodeURIComponent(id)+"&key="+encodeURIComponent(ADMIN)); }catch(e){}
+  setTimeout(load,800);
+}
+if(ADMIN) document.getElementById("adm").classList.remove("hidden");
 if(ME){ const bk=document.getElementById("back"); bk.classList.remove("hidden");
   bk.onclick=e=>{ if(document.referrer && new URL(document.referrer).origin===location.origin && history.length>1){ e.preventDefault(); history.back(); } }; }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -78,8 +88,8 @@ async function load(){
   try{
     const d=await (await fetch(CONFIG.rankUrl+"?board=1&t="+Date.now())).json();
     document.getElementById("total").textContent=d.total; document.getElementById("hard").textContent=d.hard;
-    if(d.top.length) document.getElementById("top").innerHTML=d.top.map((r,i)=>`<li${r.id&&r.id===ME?' class="me"':""}><span class="n">${i+1}</span><img class="a" src="${ava(r.ava)}" alt=""><span class="nm"><b>${esc(r.name)}</b>${r.school?`<span class="sch">🏫 ${esc(r.school)}</span>`:""}</span><span class="dots">${r.paths.split(",").map(p=>`<i class="${esc(p)}"></i>`).join("")}</span><span class="t">${mmss(r.sec)}</span></li>`).join("");
-    document.getElementById("last").innerHTML=d.last.map(r=>`<img src="${ava(r.ava)}" alt="${esc(r.name)}" title="${esc(r.name)}${r.school?" · "+esc(r.school):""}">`).join("");
+    if(d.top.length) document.getElementById("top").innerHTML=d.top.map((r,i)=>`<li${r.id&&r.id===ME?' class="me"':""}><span class="n">${i+1}</span><img class="a" src="${ava(r.ava)}" alt=""><span class="nm"><b>${esc(r.name)}</b>${r.school?`<span class="sch">🏫 ${esc(r.school)}</span>`:""}</span><span class="dots">${r.paths.split(",").map(p=>`<i class="${esc(p)}"></i>`).join("")}</span><span class="t">${mmss(r.sec)}</span>${ADMIN?`<button class="x" title="Скрыть" onclick='hideRow(${JSON.stringify(r.id)},${JSON.stringify(r.name)})'>✕</button>`:""}</li>`).join("");
+    document.getElementById("last").innerHTML=d.last.map(r=>`${ADMIN?`<span class="lx"><img src="${ava(r.ava)}" alt="" title="${esc(r.name)}"><button class="x" title="Скрыть ${esc(r.name)}" onclick='hideRow(${JSON.stringify(r.id)},${JSON.stringify(r.name)})'>✕</button></span>`:`<img src="${ava(r.ava)}" alt="${esc(r.name)}" title="${esc(r.name)}${r.school?" · "+esc(r.school):""}">`}`).join("");
     const meEl=document.querySelector("#top li.me"); if(meEl && !window.__meShown){ window.__meShown=1; hold=Date.now()+15000; meEl.scrollIntoView({block:"center"}); }
     if(d.schools&&d.schools.length) document.getElementById("schools").innerHTML=d.schools.slice(0,4).map(x=>`<li><span class="sn">🏫 ${esc(x.school)}</span><span class="c">${x.n}</span></li>`).join("");
     f.textContent="Обновлено в "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});

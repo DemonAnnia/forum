@@ -153,6 +153,8 @@ function renderStart(){
   const start=()=>{
     const empty=[nm,sn,sc].filter(i=>!i.value.trim());
     if(empty.length){ empty.forEach(i=>i.classList.add("bad")); err.classList.remove("hidden"); empty[0].focus(); return; }
+    if(isRude(nm.value, sn.value, sc.value)){ err.textContent="Похоже на шутку 🙂 Введи, пожалуйста, настоящие имя, фамилию и школу — их увидит волонтёр."; err.classList.remove("hidden"); [nm,sn].forEach(i=>i.classList.add("bad")); nm.focus(); return; }
+    err.textContent="Заполни имя, фамилию и школу — их увидит волонтёр, когда будет ставить штамп.";
     S.name=nm.value.trim(); S.surname=sn.value.trim(); S.school=normSchool(sc.value);
     if(!S.startedAt) S.startedAt=Date.now(); go({screen:"hub"}); };
   document.getElementById("goBtn").onclick=start;

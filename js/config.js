@@ -2,7 +2,7 @@
    Настройки квеста ИМИ МПГУ — всё, что можно менять без программирования
    ============================================================ */
 /* Номер версии — виден внизу меню. Менять при каждом обновлении вместе с CACHE в sw.js */
-const VERSION = "v36 · 11.12";
+const VERSION = "v37 · 11.12";
 
 const CONFIG = {
   // ссылки на финальном экране (первая — главная, выделена)
@@ -86,4 +86,18 @@ function suggestSchools(q, max=6){
     if(!n && !words.length) continue;
     scored.push([sc,x]); }
   return scored.sort((a,b)=>b[0]-a[0]||((+schNum(a[1])||9e9)-(+schNum(b[1])||9e9))||a[1].length-b[1].length).slice(0,max).map(x=>x[1]);
+}
+
+/* Фильтр грубых слов: нормализуем (латиница-двойники, цифры, разделители) и ищем корни */
+function isRude(...parts){
+  const raw = parts.join(" ").toLowerCase();
+  if (/(fuck|shit|bitch|cunt|dick|porn|nigg|whore|slut|asshole)/.test(raw.replace(/[^a-z]/g,""))) return true;
+  const map = {z:"з",a:"а",b:"в",c:"с",e:"е",h:"н",k:"к",m:"м",o:"о",p:"р",t:"т",x:"х",y:"у",u:"и","0":"о","3":"з","4":"ч","6":"б","@":"а","$":"с","ё":"е"};
+  const t = raw.replace(/[a-z0-9@$ё]/g, ch => map[ch] || ch);
+  const words = t.replace(/[^а-я]+/g," ").trim();
+  const glued = words.replace(/ /g,"");
+  const strong = /(х[уy][йяеию]|пи[зс]д|бля|[её]бан|[её]бат|[её]бл[аои]|[её]бну|[её]бу[тч]|у[её]б|залуп|гандон|пид[оа]р|шлюх|муда[кч]|манда\b)/;
+  if (strong.test(glued) || strong.test(words)) return true;
+  const word = /(^|\s)((за|на|вы|по|от|отъ|раз|пере|до|при|про|об)?[её]б(а|у|л|н|и|о|е|ё)\S*|сук[аи]|сучк\S*|хер|херн\S*|жоп\S*|говн\S*|срать|чмо|дебил\S*|идиот\S*|урод\S*|даун\S*|долбо\S*|дроч\S*|нацист\S*|гитлер\S*|секс\S*|порн\S*)(\s|$)/;
+  return word.test(words);
 }
