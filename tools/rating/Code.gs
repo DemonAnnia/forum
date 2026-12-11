@@ -51,8 +51,17 @@ function doGet(e) {
     total: rows.length,
     top: ranked.slice(0, 10).map(r => ({name: r.name + (r.ini ? " " + r.ini + "." : ""), school: r.school, ava: r.ava, sec: r.sec, paths: r.paths})),
     hard: hard.length,
-    last: rows.sort((a, b) => b.finish - a.finish).slice(0, 6).map(r => ({name: r.name + (r.ini ? " " + r.ini + "." : ""), ava: r.ava}))
+    last: rows.sort((a, b) => b.finish - a.finish).slice(0, 6).map(r => ({name: r.name + (r.ini ? " " + r.ini + "." : ""), school: r.school, ava: r.ava})),
+    schools: schools_(rows)
   });
+}
+
+function schools_(rows) {
+  const m = {};
+  rows.forEach(r => { const k = String(r.school || "").trim(); if (!k) return;
+    const key = k.toLowerCase().replace(/ё/g, "е").replace(/[«»"№#.,]/g, "").replace(/\s+/g, " ").replace(/^(гбоу |школа |шк |лицей |гимназия )/, "");
+    if (!m[key]) m[key] = {school: k, n: 0}; m[key].n++; });
+  return Object.values(m).sort((a, b) => b.n - a.n).slice(0, 6);
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
