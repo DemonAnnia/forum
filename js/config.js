@@ -2,7 +2,7 @@
    Настройки квеста ИМИ МПГУ — всё, что можно менять без программирования
    ============================================================ */
 /* Номер версии — виден внизу меню. Менять при каждом обновлении вместе с CACHE в sw.js */
-const VERSION = "v24 · 11.12";
+const VERSION = "v25 · 11.12";
 
 const CONFIG = {
   // ссылки на финальном экране (первая — главная, выделена)
@@ -14,7 +14,7 @@ const CONFIG = {
     {title:"Футбол ИМИ",         sub:"ВКонтакте", url:"https://vk.ru/mathsoccer", img:"img/avatars/mathsoccer.webp"}
   ],
   // Рейтинг: адрес веб-приложения Google Apps Script (см. tools/rating/README.md). Пусто — рейтинг выключен.
-  rankUrl: "",
+  rankUrl: "https://script.google.com/macros/s/AKfycbzmzTOUmQJuHlHYOcpe5Yv4eSMRsJzeXZ_kGZeaTdALc0tKUAyfd6SAFidQA1LqIs-q/exec",
   hintAfter: 5,                             // подсказка после N неверных ответов
   bonusEnabled: false                       // бонус за путь через сложные задачи (задел)
 };

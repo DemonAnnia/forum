@@ -7,7 +7,7 @@ const SHEET = "Результаты";
 const HEAD = ["id","Имя","Герой","Старт","Финиш","Секунд","Тропы","Ошибок","Записано"];
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = SpreadsheetApp.openById("1dBnHXcoSuMui68Su1vzfUHCBFx63v7vzJEoyluudYwU");
   let sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(HEAD); sh.setFrozenRows(1); }
   return sh;
