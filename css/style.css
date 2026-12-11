@@ -371,3 +371,10 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 @media (max-width:360px){ .fields{grid-template-columns:1fr} }
 
 .sc-hint{min-height:1.2em;font-size:.8em;color:var(--accent);font-weight:600}
+
+.fld.wide{position:relative}
+.sc-list{position:absolute;left:0;right:0;top:calc(100% - 1.1em);z-index:30;background:var(--card);border:1px solid var(--border);border-radius:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden;max-height:300px;overflow-y:auto}
+.sc-opt{display:block;width:100%;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;font-size:.95em;cursor:pointer}
+.sc-opt:hover,.sc-opt:focus{background:var(--accent-soft)}
+.sc-note{padding:8px 14px;font-size:.78em;color:var(--muted)}

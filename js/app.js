@@ -111,7 +111,7 @@ function renderStart(){
     <div class="fields">
       <label class="fld"><span>Имя</span><input type="text" id="nm" maxlength="30" autocomplete="given-name" enterkeyhint="next" placeholder="Имя" value="${esc(S.name)}"></label>
       <label class="fld"><span>Фамилия</span><input type="text" id="sn" maxlength="40" autocomplete="family-name" enterkeyhint="next" placeholder="Фамилия" value="${esc(S.surname||"")}"></label>
-      <label class="fld wide"><span>Школа</span><input type="text" id="sc" maxlength="60" autocomplete="off" enterkeyhint="go" placeholder="Например: 1535 или Лицей 2" value="${esc(S.school||"")}"><small class="sc-hint" id="scHint"></small></label>
+      <label class="fld wide"><span>Школа</span><input type="text" id="sc" maxlength="60" autocomplete="off" enterkeyhint="go" role="combobox" aria-autocomplete="list" aria-controls="scList" placeholder="Номер или название — подскажем" value="${esc(S.school||"")}"><div class="sc-list hidden" id="scList" role="listbox"></div><small class="sc-hint" id="scHint"></small></label>
     </div>
     <p class="muted small privacy">🔒 Имя, фамилию и школу мы используем только для рейтинга квеста и выдачи призов на форуме: они видны организаторам ИМИ МПГУ и на экране рейтинга у стойки. <b>После 19 декабря 2026 года все данные будут удалены.</b> Нажимая «Поехали», ты соглашаешься с этим.</p>
     <h3 class="ava-q">Выбери героя</h3>
@@ -130,8 +130,18 @@ function renderStart(){
   const nm=document.getElementById("nm"), sn=document.getElementById("sn"), sc=document.getElementById("sc"), err=document.getElementById("nmErr");
   [nm,sn,sc].forEach(i=>i.addEventListener("input",()=>{ err.classList.add("hidden"); i.classList.remove("bad"); }));
   const scHint=document.getElementById("scHint");
+  const scList=document.getElementById("scList");
   const showSc=()=>{ const n=normSchool(sc.value); scHint.textContent = n && n!==sc.value.trim() ? "Запишем как: "+n : ""; };
-  sc.addEventListener("input",showSc); showSc();
+  const hideList=()=>scList.classList.add("hidden");
+  const fillList=()=>{ const v=sc.value.trim(); const sug=v?suggestSchools(v):[];
+    if(!sug.length || (sug.length===1 && sug[0]===v)){ hideList(); return; }
+    scList.innerHTML=sug.map(x=>`<button type="button" role="option" class="sc-opt">${esc(x)}</button>`).join("")+`<div class="sc-note">Нет в списке? Просто допиши свою школу</div>`;
+    scList.classList.remove("hidden");
+    scList.querySelectorAll(".sc-opt").forEach(b=>b.onpointerdown=e=>{ e.preventDefault(); sc.value=b.textContent; hideList(); showSc(); sc.classList.remove("bad"); err.classList.add("hidden"); });
+  };
+  sc.addEventListener("input",()=>{ showSc(); fillList(); });
+  sc.addEventListener("focus",fillList); sc.addEventListener("blur",()=>setTimeout(hideList,150));
+  showSc();
   if(!HEROES.some(h=>h.id===S.ava)) S.ava=randHero();
   app.querySelectorAll(".hero").forEach(b=>b.onclick=()=>{ S.ava=b.dataset.h; save();
     app.querySelectorAll(".hero").forEach(x=>{ const on=x===b; x.classList.toggle("on",on); x.setAttribute("aria-checked",on); }); });

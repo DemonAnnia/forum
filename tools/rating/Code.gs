@@ -69,6 +69,7 @@ function schools_(rows) {
 
 function normSchool_(raw) {
   let s = String(raw || "").replace(/\s+/g, " ").trim(); if (!s) return "";
+  if (/^(Школа|Лицей|Гимназия|Колледж|Центр образования)\s/.test(s)) return s;   // уже нормализовано на сайте
   const low = s.toLowerCase().replace(/ё/g, "е");
   const m = low.match(/\d{1,4}/);
   if (m) {

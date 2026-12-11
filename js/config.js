@@ -2,7 +2,7 @@
    Настройки квеста ИМИ МПГУ — всё, что можно менять без программирования
    ============================================================ */
 /* Номер версии — виден внизу меню. Менять при каждом обновлении вместе с CACHE в sw.js */
-const VERSION = "v29 · 11.12";
+const VERSION = "v30 · 11.12";
 
 const CONFIG = {
   // ссылки на финальном экране (первая — главная, выделена)
@@ -60,14 +60,30 @@ const HEROES = [
 ];
 const heroImg = id => `img/heroes/${id}.webp`;
 
-/* «1374», «школа 1374», «ГБОУ Школа №1374» → «Школа № 1374» */
+/* «1374», «школа 1374», «ГБОУ Школа №1374» → «Школа № 1374» (или полное название из списка школ Москвы) */
+const schKey = s => String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[«»"'.,()]/g," ").replace(/\b(гбоу|гаоу|гкоу|гбпоу|гапоу|сош)\b/g," ").replace(/\s+/g," ").trim();
+const schNum = s => { const m=String(s||"").match(/\d{1,4}/); return m ? String(parseInt(m[0],10)) : ""; };
 function normSchool(raw){
   let s=String(raw||"").replace(/\s+/g," ").trim(); if(!s) return "";
-  const low=s.toLowerCase().replace(/ё/g,"е");
-  const m=low.match(/\d{1,4}/);
-  if(m){
-    const t=/лице/.test(low)?"Лицей":/гимназ/.test(low)?"Гимназия":/колледж/.test(low)?"Колледж":/(центр образования|\bцо\b)/.test(low)?"Центр образования":"Школа";
-    return `${t} № ${parseInt(m[0],10)}`;
+  const list = (typeof SCHOOLS!=="undefined") ? SCHOOLS : [];
+  const k=schKey(s), exact=list.find(x=>schKey(x)===k); if(exact) return exact;
+  const low=s.toLowerCase().replace(/ё/g,"е"), n=schNum(s);
+  if(n){
+    const typed=/лице/.test(low)?"Лицей":/гимназ/.test(low)?"Гимназия":/колледж/.test(low)?"Колледж":/(центр образования|\bцо\b)/.test(low)?"Центр образования":"";
+    // в списке Москвы есть школа с этим номером — берём её официальное название
+    if(!typed || typed==="Лицей" || typed==="Гимназия"){ const hit=list.find(x=>/Школа|Лицей|Гимназия/.test(x) && schNum(x)===n && !/Колледж|ТК|КП|ПК|ФК/.test(x)); if(hit && (!typed || hit.startsWith(typed))) return hit; }
+    return `${typed||"Школа"} № ${n}`;
   }
   return s.charAt(0).toUpperCase()+s.slice(1);
+}
+function suggestSchools(q, max=6){
+  const list=(typeof SCHOOLS!=="undefined")?SCHOOLS:[]; const k=schKey(q); if(!k) return [];
+  const n=(k.match(/\d+/)||[])[0], words=k.replace(/\d+/g," ").split(" ").filter(w=>w.length>1 && !/^(школа|шк|№|n|лицей|гимназия|колледж)$/.test(w));
+  const scored=[];
+  for(const x of list){ const xk=schKey(x), xn=schNum(x); let sc=0;
+    if(n){ if(xn===n) sc+=100; else if(xn.startsWith(n)) sc+=50-xn.length; else continue; }
+    if(words.length){ if(words.every(w=>xk.includes(w))) sc+=20; else continue; }
+    if(!n && !words.length) continue;
+    scored.push([sc,x]); }
+  return scored.sort((a,b)=>b[0]-a[0]||((+schNum(a[1])||9e9)-(+schNum(b[1])||9e9))||a[1].length-b[1].length).slice(0,max).map(x=>x[1]);
 }
