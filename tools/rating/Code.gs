@@ -118,14 +118,17 @@ function normSchool_(raw) {
 function isRude_(...parts){
   const raw = parts.join(" ").toLowerCase();
   if (/(fuck|shit|bitch|cunt|dick|porn|nigg|whore|slut|asshole)/.test(raw.replace(/[^a-z]/g,""))) return true;
-  const map = {z:"з",a:"а",b:"в",c:"с",e:"е",h:"н",k:"к",m:"м",o:"о",p:"р",t:"т",x:"х",y:"у",u:"и","0":"о","3":"з","4":"ч","6":"б","@":"а","$":"с","ё":"е"};
-  const t = raw.replace(/[a-z0-9@$ё]/g, ch => map[ch] || ch);
-  const words = t.replace(/[^а-я]+/g," ").trim();
-  const glued = words.replace(/ /g,"");
-  const strong = /(х[уy][йяеию]|пи[зс]д|бля|[её]бан|[её]бат|[её]бл[аои]|[её]бну|[её]бу[тч]|у[её]б|залуп|гандон|пид[оа]р|шлюх|муда[кч]|манда\b)/;
-  if (strong.test(glued) || strong.test(words)) return true;
+  // 1) латиница-двойники (xyй, 3алупа)  2) транслит (pizda, blyat, huy)
+  const homo = {z:"з",a:"а",b:"в",c:"с",e:"е",h:"н",k:"к",m:"м",o:"о",p:"р",t:"т",x:"х",y:"у",u:"и","0":"о","3":"з","4":"ч","6":"б","@":"а","$":"с","ё":"е"};
+  const tr = {a:"а",b:"б",v:"в",g:"г",d:"д",e:"е",z:"з",i:"и",j:"й",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",r:"р",s:"с",t:"т",u:"у",f:"ф",h:"х",c:"ц",y:"ы",x:"х",w:"в",q:"к","0":"о","3":"з","4":"ч","6":"б","@":"а","$":"с","ё":"е"};
+  const fix = t => t.replace(/ya/g,"я").replace(/yu/g,"ю").replace(/yo/g,"е").replace(/zh/g,"ж").replace(/ch/g,"ч").replace(/sh/g,"ш").replace(/kh/g,"х");
+  const strong = /(х[уy][йяеиюы]|пи[зс]д|бля|[её]бан|[её]бат|[её]бл[аои]|[её]бну|[её]бу[тч]|у[её]б|залуп|гандон|пид[оа]р|шлюх|муда[кч]|манда\b)/;
   const word = /(^|\s)((за|на|вы|по|от|отъ|раз|пере|до|при|про|об)?[её]б(а|у|л|н|и|о|е|ё)\S*|сук[аи]|сучк\S*|хер|херн\S*|жоп\S*|говн\S*|срать|чмо|дебил\S*|идиот\S*|урод\S*|даун\S*|долбо\S*|дроч\S*|нацист\S*|гитлер\S*|секс\S*|порн\S*)(\s|$)/;
-  return word.test(words);
+  for (const t of [raw.replace(/[a-z0-9@$ё]/g, ch => homo[ch] || ch), fix(raw).replace(/[a-z0-9@$ё]/g, ch => tr[ch] || ch)]) {
+    const words = t.replace(/[^а-я]+/g," ").trim(), glued = words.replace(/ /g,"");
+    if (strong.test(glued) || strong.test(words) || word.test(words)) return true;
+  }
+  return false;
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
