@@ -540,3 +540,23 @@ if ("serviceWorker" in navigator && location.protocol==="https:"){
   let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(!reloaded && navigator.serviceWorker.controller){ reloaded=true; location.reload(); } });
 }
+
+/* если имя ввели ещё на старой версии без фильтра — просим ввести заново */
+if(S.name && typeof isRude==="function" && isRude(S.name,S.surname,S.school)){
+  S.name=""; S.surname=""; S.school=""; S.finishedAt=null; S.view={screen:"start"}; save(); go({screen:"start"});
+}
+
+/* ---------- автообновление: вкладка, открытая давно, сама подтягивает новую версию ---------- */
+async function checkUpdate(){
+  try{
+    const t = await (await fetch("js/config.js?check="+Date.now(), {cache:"no-store"})).text();
+    const v = (t.match(/VERSION = "([^"]+)"/)||[])[1];
+    if(v && v!==VERSION){
+      const scr = S.view && S.view.screen;
+      if(scr!=="task" || !S.name){ location.replace(location.pathname+"?v="+encodeURIComponent(v.split(" ")[0])); }   // посреди задачи не дёргаем
+    }
+  }catch(e){}
+}
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") checkUpdate(); });
+setInterval(checkUpdate, 3*60*1000);
+setTimeout(checkUpdate, 2000);
