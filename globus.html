@@ -84,6 +84,21 @@ body.picking #map{cursor:crosshair}
   .gl-leg .card{padding:10px 12px}
   .gl-leg b{font-size:1.15em}
 }
+.gl-view{position:relative;margin:auto 0}
+.gl-view svg{margin:0}
+.zhint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(10,20,35,.78);color:#fff;font-size:.8em;font-weight:600;
+  padding:6px 12px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;z-index:3}
+.zhint.show{opacity:1}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.zoom button{width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);
+  font:inherit;font-size:1.25em;font-weight:700;line-height:1;cursor:pointer;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
+.zoom button:active{transform:scale(.95)}
+.zoom button[data-z="reset"]{font-size:1.05em}
+.zoom.z1 button[data-z="reset"],.zoom.z1 button[data-z="out"]{opacity:.45}
+#map{touch-action:pan-y;cursor:grab}
+#map.zoomed{touch-action:none}
+#globe{cursor:grab}
+@media (max-width:860px){ .zoom button{width:36px;height:36px} }
 </style>
 </head>
 <body>
@@ -108,13 +123,15 @@ body.picking #map{cursor:crosshair}
   <div class="gl-grid">
     <div class="card compact">
       <h2>Плоская карта <small>как в атласе</small></h2>
-      <svg id="map" role="img" aria-label="Плоская карта с двумя маршрутами"></svg>
+      <div class="gl-view"><svg id="map" role="img" aria-label="Плоская карта с двумя маршрутами"></svg>
+        <div class="zhint">Масштаб: Ctrl + колесо, кнопки + − или два пальца</div><div class="zoom" data-for="map"><button type="button" data-z="in" aria-label="Приблизить">+</button><button type="button" data-z="out" aria-label="Отдалить">−</button><button type="button" data-z="reset" aria-label="Как было">⟲</button></div></div>
       <div class="pick" id="pickMsg">Нажми на карте точку старта</div>
       <div class="hint" id="polar" hidden>Кратчайший путь идёт почти через Северный полюс — а полюс плоская карта показать вообще не может: он растянут в бесконечность.</div>
     </div>
     <div class="card compact">
       <h2>Глобус <small>крути пальцем</small></h2>
-      <svg id="globe" role="img" aria-label="Глобус с двумя маршрутами"></svg>
+      <div class="gl-view"><svg id="globe" role="img" aria-label="Глобус с двумя маршрутами"></svg>
+        <div class="zhint">Масштаб: Ctrl + колесо, кнопки + − или два пальца</div><div class="zoom" data-for="globe"><button type="button" data-z="in" aria-label="Приблизить">+</button><button type="button" data-z="out" aria-label="Отдалить">−</button><button type="button" data-z="reset" aria-label="Как было">⟲</button></div></div>
     </div>
   </div>
 
@@ -250,16 +267,19 @@ function fitMap(){
   y0=Math.max(y0-py, mercator([0,84])[1]);           // выше 84° карта бессмысленна
   const k=Math.min(MW/(x1-x0), MH/(y1-y0));
   mercator.scale(k).translate([MW/2-(x0+x1)/2*k, MH/2-(y0+y1)/2*k]);
+  saveMapBase();
 }
 function worldMap(){
   mercator.rotate([-15,0]).scale(1).translate([0,0]);
   const y1=mercator([0,82])[1], y2=mercator([0,-60])[1], w=2*Math.PI;
   const k=Math.min(MW/w, MH/(y2-y1));
   mercator.scale(k).translate([MW/2, MH/2 - (y1+y2)/2*k]);
+  saveMapBase();
 }
 
 let rot=[0,-30,0], rotAnim=null;
 function aimGlobe(){
+  if(!A||!B){ drawGlobe(); return; }
   const mid = d3.geoInterpolate([A[1],A[2]],[B[1],B[2]])(.5);
   const target=[-mid[0], -Math.max(-55,Math.min(55,mid[1]*0.7)), 0];
   const from=rot.slice(); let dl=target[0]-from[0]; dl=((dl+540)%360)-180;
@@ -351,7 +371,7 @@ function drawMap(){
     for(const c of gcC){ const q=mercator(c); const out=!q||q[1]<0||q[1]>MH||q[0]<0||q[0]>MW;
       if(prev && prev.out!==out && n<2){ const pt=out?prev.q:q; if(pt){ n++;
         const top=pt[1]<40, x=Math.max(70,Math.min(MW-70,pt[0]));
-        const t=el("text",{class:"exit",x, y: top?22:pt[1]-10,"text-anchor":"middle"},M.exits); t.textContent= top?"↑ через полюс":"→ за край карты"; } }
+        const t=el("text",{class:"exit",x, y: top?22:pt[1]-10,"text-anchor":"middle"},M.exits); t.textContent= (top && mapZ<=1.001)?"↑ через полюс":"→ за край карты"; } }
       prev={out,q}; }
   }
   drawPlaces(M, mercator, false);
@@ -371,13 +391,66 @@ function drawGlobe(){
 }
 function draw(){ drawMap(); drawGlobe(); }
 
-/* ---- вращение глобуса пальцем ---- */
-let drag=null;
-globeSvg.addEventListener("pointerdown",e=>{ drag={x:e.clientX,y:e.clientY,r:rot.slice()}; globeSvg.setPointerCapture(e.pointerId); cancelAnimationFrame(rotAnim); });
-globeSvg.addEventListener("pointermove",e=>{ if(!drag) return;
-  const k = 180/ (globeSvg.getBoundingClientRect().width*0.9);
-  rot=[drag.r[0]+(e.clientX-drag.x)*k, Math.max(-85,Math.min(85,drag.r[1]-(e.clientY-drag.y)*k)), 0]; drawGlobe(); });
-const end=()=>{drag=null}; globeSvg.addEventListener("pointerup",end); globeSvg.addEventListener("pointercancel",end);
+/* ---- масштаб и перемещение: колесо, щипок двумя пальцами, кнопки +/−/⟲ ---- */
+let mapBase={s:1,t:[0,0]}, mapZ=1, globeZ=1, mapMoved=false;
+const GBASE=GS/2-8;
+function saveMapBase(){ mapBase={s:mercator.scale(), t:mercator.translate().slice()}; mapZ=1; zoomUI(); }
+function zoomUI(){
+  document.querySelector('.zoom[data-for="map"]').classList.toggle("z1", mapZ<=1.001);
+  document.querySelector('.zoom[data-for="globe"]').classList.toggle("z1", globeZ<=1.001);
+  mapSvg.classList.toggle("zoomed", mapZ>1.001);
+}
+function zoomMapAt(f, px, py){
+  const z=Math.max(1,Math.min(16,mapZ*f)); f=z/mapZ; if(f===1) return;
+  const t=mercator.translate();
+  mapZ=z;
+  if(z<=1.001){ mercator.scale(mapBase.s).translate(mapBase.t.slice()); }
+  else mercator.scale(mapBase.s*z).translate([px-(px-t[0])*f, py-(py-t[1])*f]);
+  zoomUI(); drawMap();
+}
+function panMap(dx,dy){ if(mapZ<=1.001) return; const t=mercator.translate(); mercator.translate([t[0]+dx,t[1]+dy]); drawMap(); }
+function zoomGlobe(f){ globeZ=Math.max(1,Math.min(6,globeZ*f)); ortho.scale(GBASE*globeZ); zoomUI(); drawGlobe(); }
+const toBox=(svg,W,H,e)=>{ const r=svg.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]; };
+
+document.querySelectorAll(".zoom button").forEach(b=>b.onclick=ev=>{
+  ev.stopPropagation();
+  const isMap=b.parentElement.dataset.for==="map", z=b.dataset.z;
+  if(isMap){ if(z==="reset"){ mapZ=1; mercator.scale(mapBase.s).translate(mapBase.t.slice()); zoomUI(); drawMap(); } else zoomMapAt(z==="in"?1.6:1/1.6, MW/2, MH/2); }
+  else { if(z==="reset"){ globeZ=1; ortho.scale(GBASE); zoomUI(); aimGlobe(); } else zoomGlobe(z==="in"?1.5:1/1.5); }
+});
+
+// колесо мыши / тачпад
+// колесо крутит страницу как обычно; масштаб — Ctrl + колесо (щипок на тачпаде приходит так же)
+let hintT=null;
+function wheelHint(view){ const h=view.querySelector(".zhint"); if(!h) return; h.classList.add("show"); clearTimeout(hintT); hintT=setTimeout(()=>h.classList.remove("show"),1400); }
+mapSvg.addEventListener("wheel",e=>{ if(!(e.ctrlKey||e.metaKey)){ wheelHint(mapSvg.parentElement); return; } e.preventDefault(); const [x,y]=toBox(mapSvg,MW,MH,e); zoomMapAt(Math.exp(-e.deltaY*0.004),x,y); },{passive:false});
+globeSvg.addEventListener("wheel",e=>{ if(!(e.ctrlKey||e.metaKey)){ wheelHint(globeSvg.parentElement); return; } e.preventDefault(); zoomGlobe(Math.exp(-e.deltaY*0.004)); },{passive:false});
+
+// пальцы и мышь: 1 указатель — двигать/крутить, 2 — щипок
+function gestures(svg, W, H, onPan, onPinch, onStart){
+  const pts=new Map(); let last=null;
+  const snap=()=>{ const a=[...pts.values()]; if(a.length<2) return {c:a[0],d:0};
+    return {c:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}, d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}; };
+  svg.addEventListener("pointerdown",e=>{ pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); try{svg.setPointerCapture(e.pointerId)}catch(_){}
+    last=snap(); onStart&&onStart(pts.size); });
+  svg.addEventListener("pointermove",e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const now=snap(); if(!last||!now.c) { last=now; return; }
+    const r=svg.getBoundingClientRect(), k=W/r.width;
+    if(pts.size>=2 && last.d>0){ onPinch(now.d/last.d, (now.c.x-r.left)*k, (now.c.y-r.top)*H/r.height); }
+    onPan((now.c.x-last.c.x)*k, (now.c.y-last.c.y)*H/r.height, pts.size);
+    last=now; });
+  const up=e=>{ pts.delete(e.pointerId); last=snap(); };
+  svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up); svg.addEventListener("pointerleave",e=>{ if(e.pointerType==="mouse") up(e); });
+}
+let panDist=0;
+gestures(mapSvg, MW, MH,
+  (dx,dy,n)=>{ panDist+=Math.abs(dx)+Math.abs(dy); if(panDist>6) mapMoved=true; panMap(dx,dy); },
+  (f,x,y)=>{ mapMoved=true; zoomMapAt(f,x,y); },
+  n=>{ if(n===1){ panDist=0; mapMoved=false; } });
+gestures(globeSvg, GS, GS,
+  (dx,dy,n)=>{ cancelAnimationFrame(rotAnim); const k=180/(GS*0.9)/globeZ;
+    rot=[rot[0]+dx*k, Math.max(-85,Math.min(85,rot[1]-dy*k)), 0]; drawGlobe(); },
+  (f)=>zoomGlobe(f));
 
 /* ---- свой маршрут ---- */
 let pickA=null;
@@ -388,7 +461,7 @@ function startPick(){
   worldMap(); draw();
 }
 mapSvg.addEventListener("click",e=>{
-  if(!document.body.classList.contains("picking")) return;
+  if(!document.body.classList.contains("picking") || mapMoved) return;
   const r=mapSvg.getBoundingClientRect();
   const x=(e.clientX-r.left)*MW/r.width, y=(e.clientY-r.top)*MH/r.height;
   const ll=mercator.invert([x,y]); if(!ll) return;
