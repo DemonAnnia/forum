@@ -18,7 +18,7 @@
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo-imi.webp">
-<link rel="stylesheet" href="css/style.css?v=45">
+<link rel="stylesheet" href="css/style.css?v=46">
 <script>
 try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}
 </script>
@@ -144,7 +144,7 @@ body.picking #map{cursor:crosshair}
 .g3-head small{color:var(--muted);font-size:.8em;flex-basis:100%}
 .g3-reset{position:absolute;right:0;top:0;width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:1.05em;cursor:pointer}
 .g3-svg{display:block;width:100%;max-width:380px;margin:4px auto;height:auto;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-@media (max-width:980px){#g3Plane{max-width:250px}}
+@media (max-width:980px){#g3Plane{max-width:250px}#g3Plane .g3-ang{font-size:21px;stroke-width:5px}}
 
 .g3-svg .g3-gl{stroke:var(--border);stroke-width:.8}
 .g3-sea{fill:var(--accent-soft)} .g3-grat{fill:none;stroke:var(--border);stroke-width:1} .g3-rim{fill:none;stroke:var(--gl-coast);stroke-width:1.4}
@@ -292,12 +292,12 @@ body.tab-geom .gl-race{display:none}
   <div class="drawer-head"><button class="icon-btn" id="menuClose" aria-label="Закрыть меню">✕</button></div>
   <div id="drawerBody"></div>
 </aside>
-<script src="js/config.js?v=45"></script>
+<script src="js/config.js?v=46"></script>
 <script src="data/cities.js?v=2"></script>
 <script src="js/vendor/d3-array.min.js"></script>
 <script src="js/vendor/d3-geo.min.js"></script>
 <script src="js/vendor/topojson-client.min.js"></script>
-<script src="js/geom.js?v=11"></script>
+<script src="js/geom.js?v=12"></script>
 <script>
 (() => {
 const R_EARTH = 6371, SPEED = 850;
@@ -721,6 +721,7 @@ function renderDrawer(open){
     <div class="dr-sec"><h3>Маршруты</h3>${routes}
       <button class="dr-item" data-r="own"><span class="dr-ic gl-ic">✎</span><span><b>Свой маршрут</b><small class="gl-sm">отметь старт и финиш на карте</small></span></button></div>
     <details class="dr-sec dr-det" id="drWhy"${open==="why"?" open":""}><summary><h3>Почему так?</h3></summary><div class="gl-whytxt">${WHY}</div></details>
+    <div class="dr-sec"><a class="dr-item" href="bulls.html"><span class="dr-ic gl-ic">🐂</span><span><b>Быки и коровы</b><small class="gl-sm">игра со стенда — угадай число</small></span></a></div>
     <div class="dr-sec"><h3>ИМИ МПГУ</h3>
       <div class="dr-links">${links.map((l,k)=>`<a class="dr-link${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener">${l.img?`<img class="ava" src="${l.img}" alt="" width="28" height="28" loading="lazy">`:""}<b>${escH(l.title)}</b><small>${l.sub==="Telegram"?"TG":"VK"}</small></a>`).join("")}</div></div>
     <div class="dr-sec dr-row"><button class="dr-mini" id="drTheme">${dark?"☀️ Светлая":"🌙 Тёмная"}</button></div>`;

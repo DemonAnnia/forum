@@ -21,7 +21,7 @@ function nearest(pts, p, r) { let b = -1, bd = r * r; pts.forEach((q, i) => { if
 function angleLabels(g, P, angs, col) {
   const cx = (P[0][0] + P[1][0] + P[2][0]) / 3, cy = (P[0][1] + P[1][1] + P[2][1]) / 3;
   P.forEach((p, i) => { const dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy) || 1;
-    let x = p[0] + dx / l * 26, y = p[1] + dy / l * 26;
+    let x = p[0] + dx / l * 31, y = p[1] + dy / l * 31;
     if (x < 16 || x > S - 16 || y < 12 || y > S - 12) { x = p[0] - dx / l * 30; y = p[1] - dy / l * 30; } // у края — подпись внутрь
     x = Math.max(16, Math.min(S - 16, x)); y = Math.max(12, Math.min(S - 12, y));
     const t = el("text", { x, y, class: "g3-ang", fill: col, "text-anchor": "middle", "dominant-baseline": "middle" }, g);

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2b619a">
+<title>Быки и коровы — ИМИ МПГУ</title>
+<meta name="description" content="Угадай число из 4 разных цифр: после каждого хода узнаешь, сколько быков и коров. Как на стенде ИМИ МПГУ.">
+<meta property="og:title" content="Быки и коровы — угадай число">
+<meta property="og:description" content="Логическая игра со стенда ИМИ МПГУ: угадай число из разных цифр по подсказкам «быки» и «коровы».">
+<meta property="og:url" content="https://demonannia.github.io/forum/bulls.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ИМИ МПГУ">
+<meta property="og:locale" content="ru_RU">
+<link rel="icon" href="img/logo-imi.webp">
+<link rel="stylesheet" href="css/style.css?v=46">
+<script>
+try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}
+</script>
+<style>
+:root{--bc-bull:#2b619a;--bc-cow:#1f9e97;--bc-key:#3d8fd9;--bc-red:#d0353b;--bc-lcd:#1d3fb8;--bc-lcdtx:#e8f0ff}
+:root[data-theme="dark"]{--bc-bull:#4f87c4;--bc-cow:#2bb5ac}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--bc-bull:#4f87c4;--bc-cow:#2bb5ac} }
+.bc-hero h1{margin:.2em 0 .25em}
+.bc-hero h1 .hl{color:var(--teal)}
+.bc-modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bc-modes button{border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-weight:700;border-radius:99px;padding:8px 14px;min-height:42px;cursor:pointer}
+.bc-modes button.on{background:var(--accent-soft);border-color:var(--teal);color:var(--navy)}
+.bc-grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.bc-grid{grid-template-columns:minmax(0,1fr)}}
+.bc-dev{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px}
+.bc-top{display:flex;align-items:center;gap:14px;width:100%;justify-content:center}
+.bc-lcd{background:var(--bc-lcd);color:var(--bc-lcdtx);font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:clamp(16px,4.6vw,21px);line-height:1.35;border-radius:8px;padding:8px 12px;border:6px solid #233024;white-space:pre;min-width:0;box-shadow:inset 0 0 18px rgba(0,0,0,.35)}
+.bc-ring{flex:none;width:74px;height:74px}
+.bc-pad{background:#1b1f24;border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(100%,320px)}
+.bc-pad button{height:58px;border:0;border-radius:10px;font:inherit;font-weight:800;font-size:1.35em;color:#fff;background:var(--bc-key);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .06s,box-shadow .06s;touch-action:manipulation}
+.bc-pad button.r{background:var(--bc-red)}
+.bc-pad button.dim{opacity:.55}
+.bc-pad button:active,.bc-pad button.pr{transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,.35)}
+.bc-keys{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:.88em;color:var(--muted)}
+.bc-keys b{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;border-radius:6px;background:var(--bc-red);color:#fff;font-size:.9em;margin-right:4px}
+.bc-msg{min-height:1.4em;font-weight:700;text-align:center;color:var(--navy)}
+.bc-msg.bad{color:var(--bad)}
+.bc-side{display:flex;flex-direction:column;gap:16px}
+.bc-side .card{margin:0}
+.bc-rule{display:flex;gap:10px;align-items:center;margin:8px 0}
+.bc-t{flex:none;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.15em}
+.bc-t.b{background:var(--bc-bull)}.bc-t.c{background:var(--bc-cow)}
+.bc-ex{margin-top:8px;color:var(--muted);font-size:.92em}
+.bc-ex b{color:var(--text);letter-spacing:.06em}
+table.bc-h{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.bc-h th{font-size:.8em;color:var(--muted);font-weight:700;text-align:center;padding:4px 6px;border-bottom:1px solid var(--border)}
+.bc-h td{text-align:center;padding:7px 6px;border-bottom:1px solid var(--border)}
+.bc-h td.g{font-weight:800;letter-spacing:.18em;font-size:1.15em}
+.bc-h td.n{color:var(--muted);font-size:.85em;width:2.4em}
+.bc-pill{display:inline-flex;min-width:2em;justify-content:center;border-radius:99px;padding:1px 8px;font-weight:800;color:#fff}
+.bc-pill.b{background:var(--bc-bull)}.bc-pill.c{background:var(--bc-cow)}.bc-pill.z{background:var(--accent-soft);color:var(--muted)}
+.bc-h tr.win td{background:var(--accent-soft)}
+.bc-empty{color:var(--muted);font-size:.92em;margin:6px 0 0}
+.bc-res{text-align:center}
+.bc-res h2{margin:.1em 0 .3em}
+.bc-res .btn{margin-top:8px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="icon-btn burger" id="menuBtn" aria-label="Меню" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+    <div class="brand">
+      <div class="chip"><img src="img/logo-imi.webp" alt="Логотип ИМИ"></div>
+      <div class="chip"><img src="img/logo-mpgu.webp" alt="Логотип МПГУ"></div>
+      <div class="brand-text">Быки и коровы<small>Институт математики и информатики МПГУ</small></div>
+    </div>
+  </header>
+
+  <div class="card bc-hero">
+    <span class="kicker">Игра со стенда ИМИ</span>
+    <h1>Угадай <span class="hl">число</span></h1>
+    <p class="muted">Компьютер загадал число из разных цифр. После каждого хода он скажет, сколько <b>быков</b> и <b>коров</b>. Как на нашей плате с клавиатурой — только ходы видно сразу все.</p>
+    <div class="bc-modes" id="modes">
+      <button type="button" data-n="3" data-t="0">3 цифры · без таймера</button>
+      <button type="button" data-n="4" data-t="240">4 цифры · 4 минуты</button>
+      <button type="button" data-n="4" data-t="120">Сейф: 4 цифры · 2 минуты</button>
+    </div>
+  </div>
+
+  <div class="bc-grid">
+    <div class="card bc-dev">
+      <div class="bc-top">
+        <div class="bc-lcd" id="lcd" aria-live="polite"></div>
+        <svg class="bc-ring" id="ring" viewBox="0 0 74 74" aria-hidden="true"></svg>
+      </div>
+      <div class="bc-msg" id="msg" role="status"></div>
+      <div class="bc-pad" id="pad"></div>
+      <div class="bc-keys"><span><b>#</b>проверить</span><span><b>*</b>стереть</span><span><b>C</b>стереть всё</span><span><b>A</b>новая игра</span><span><b>D</b>сдаться</span></div>
+    </div>
+
+    <div class="bc-side">
+      <div class="card bc-res hidden" id="res"></div>
+      <div class="card">
+        <h2>Твои ходы</h2>
+        <table class="bc-h" id="hist"></table>
+        <p class="bc-empty" id="histEmpty">Набери число и нажми <b>#</b> — здесь появится ответ.</p>
+      </div>
+      <div class="card">
+        <h2>Как играть</h2>
+        <div class="bc-rule"><span class="bc-t b">B</span><div><b>бык</b> — цифра есть в числе и стоит <b>на своём месте</b></div></div>
+        <div class="bc-rule"><span class="bc-t c">C</span><div><b>корова</b> — цифра есть, но <b>на другом месте</b></div></div>
+        <div class="bc-ex">Загадано <b>4825</b>, ход <b>4158</b> → <b>1B 2C</b>: 4 на месте, 8 и 5 есть, но не там. Цифры в числе не повторяются, 0 может стоять первым.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="scrim hidden" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Меню" aria-hidden="true" inert>
+  <div class="drawer-head"><button class="icon-btn" id="menuClose" aria-label="Закрыть меню">✕</button></div>
+  <div id="drawerBody"></div>
+</aside>
+
+<script src="js/config.js?v=46"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const KEYS = [['1','2','3','A'],['4','5','6','B'],['7','8','9','C'],['*','0','#','D']];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let N = 4, LIMIT = 240, secret = '', input = '', hist = [], state = 'ready', tStart = 0, tEnd = 0, view = -1, pending = null, msgT = 0;
+
+/* ---------- игра ---------- */
+function newSecret(){ const d = '0123456789'.split(''); for (let i = d.length - 1; i > 0; i--){ const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d.slice(0, N).join(''); }
+function score(g){ let b = 0, c = 0; for (let i = 0; i < N; i++){ if (g[i] === secret[i]) b++; else if (secret.includes(g[i])) c++; } return [b, c]; }
+function newGame(){ secret = newSecret(); input = ''; hist = []; state = 'ready'; view = -1; pending = null; $('res').classList.add('hidden'); flash(''); draw(); }
+function setMode(n, t){ N = n; LIMIT = t; document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', +b.dataset.n === N && +b.dataset.t === LIMIT));
+  try{ localStorage.setItem('imi_bulls_mode', N + ':' + LIMIT); }catch(e){} newGame(); }
+function flash(s, bad){ const m = $('msg'); m.textContent = s; m.classList.toggle('bad', !!bad); clearTimeout(msgT); if (s) msgT = setTimeout(() => { m.textContent = ''; }, 2200); }
+function twice(k, text){ if (pending === k){ pending = null; return true; } pending = k; flash(text); setTimeout(() => { if (pending === k) pending = null; }, 3000); return false; }
+function finish(won){ state = won ? 'won' : 'lost'; tEnd = Date.now(); const s = Math.round((tEnd - tStart) / 1000), r = $('res');
+  r.innerHTML = won ? `<h2>🎉 Угадал!</h2><p>Число <b>${secret}</b> за <b>${hist.length}</b> ${word(hist.length)}${tStart ? ` и ${fmt(s)}` : ''}.</p><button class="btn" id="again">Ещё раз</button>`
+                    : `<h2>${LIMIT && Date.now() - tStart >= LIMIT * 1000 ? '⏰ Время вышло' : 'Загадано было'}</h2><p>Число было <b>${secret}</b>. Попробуй ещё — с новым числом!</p><button class="btn" id="again">Новая игра</button>`;
+  r.classList.remove('hidden'); $('again').onclick = newGame; if (matchMedia('(max-width:860px)').matches) r.scrollIntoView({behavior:'smooth', block:'center'}); }
+const word = n => (n % 10 === 1 && n % 100 !== 11) ? 'ход' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'хода' : 'ходов';
+const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+function press(k){
+  if (state === 'won' || state === 'lost'){ if (k === 'A' || k === '#') newGame(); return; }
+  if (k === 'A'){ if (state === 'ready' || twice('A', 'Нажми A ещё раз — новая игра')) newGame(); return; }
+  if (k === 'D'){ if (state === 'playing' && twice('D', 'Нажми D ещё раз — показать ответ')) finish(false); return; }
+  if (k === 'B'){ if (!hist.length){ flash('Ходов пока нет'); return; } view = view < 0 ? hist.length - 2 : view - 1; if (view < 0) view = -1; draw(); return; }
+  if (/\d/.test(k)){
+    if (state === 'ready'){ state = 'playing'; tStart = Date.now(); }
+    if (input.length >= N){ flash(`Уже ${N} цифры — нажми #`); return; }
+    if (input.includes(k)){ flash('Цифры не повторяются!', true); return; }
+    input += k; view = -1; draw(); return;
+  }
+  if (k === '*'){ input = input.slice(0, -1); draw(); return; }
+  if (k === 'C'){ input = ''; draw(); return; }
+  if (k === '#'){
+    if (input.length < N){ flash(`Нужно ${N} цифры`, true); return; }
+    const [b, c] = score(input); hist.push({g: input, b, c}); input = ''; view = -1; draw();
+    if (b === N) finish(true);
+  }
+}
+
+/* ---------- экран, кольцо, история ---------- */
+function draw(){
+  const left = LIMIT ? Math.max(0, LIMIT - (state === 'playing' ? (Date.now() - tStart) / 1000 : state === 'ready' ? 0 : (tEnd - tStart) / 1000)) : 0;
+  let top;
+  if (state === 'won') top = `YOU WIN! ${secret}`;
+  else if (state === 'lost') top = (LIMIT && left <= 0 ? 'TIME UP! ' : 'Answer:  ') + secret;
+  else if (!hist.length) top = state === 'ready' ? 'Bulls & Cows' : `Guess ${N} digits`;
+  else { const i = view < 0 ? hist.length - 1 : view, a = hist[i]; top = `${String(i + 1).padStart(2)}) ${a.g}  ${a.b}B ${a.c}C`; }
+  const ib = (input + '____').slice(0, N), tm = LIMIT ? fmt(Math.ceil(left)) : '';
+  const bot = state === 'won' ? `Tries:${hist.length}` : state === 'lost' ? 'A - new game' : `> ${ib}`;
+  const pad = (s, w) => (s + ' '.repeat(16)).slice(0, w);
+  $('lcd').textContent = pad(top, 16) + '\n' + (state === 'won' || state === 'lost' ? pad(bot, 16) : pad(bot, 16 - tm.length) + tm);
+  const h = $('hist');
+  h.innerHTML = hist.length ? `<tr><th>№</th><th>ход</th><th>🐂 быки</th><th>🐄 коровы</th></tr>` + hist.map((a, i) => ({a, i})).reverse().map(({a, i}) =>
+    `<tr class="${a.b === N ? 'win' : ''}"><td class="n">${i + 1}</td><td class="g">${a.g}</td><td><span class="bc-pill ${a.b ? 'b' : 'z'}">${a.b}</span></td><td><span class="bc-pill ${a.c ? 'c' : 'z'}">${a.c}</span></td></tr>`).join('') : '';
+  $('histEmpty').classList.toggle('hidden', hist.length > 0);
+}
+function ring(){
+  const svg = $('ring'), now = Date.now(); let html = '';
+  for (let i = 0; i < 8; i++){
+    const a = -Math.PI / 2 + i * Math.PI / 4, x = 37 + 26 * Math.cos(a), y = 37 + 26 * Math.sin(a); let col = '#2a2f36', op = 1;
+    if (state === 'ready'){ col = '#2fbf5a'; op = .35 + .65 * (.5 + .5 * Math.sin(now / 500)); }
+    else if (state === 'playing'){
+      if (LIMIT){ const f = Math.max(0, 1 - (now - tStart) / (LIMIT * 1000)), lv = f * 8 - i; if (lv > 0){ col = `hsl(${Math.round(f * 120)} 85% 50%)`; op = Math.min(1, lv); } }
+      else { col = '#2fbf5a'; op = .9; }
+    }
+    else if (state === 'won'){ col = `hsl(${(now / 6 + i * 45) % 360} 90% 55%)`; }
+    else if (Math.floor(now / 300) % 2 === 0) col = '#e0322b';
+    html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#2a2f36"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${col}" opacity="${op.toFixed(2)}"/>`;
+  }
+  svg.innerHTML = `<circle cx="37" cy="37" r="35" fill="#1b1f24"/>` + html;
+  if (state === 'playing' && LIMIT && now - tStart >= LIMIT * 1000) finish(false);
+  if (state === 'playing' && LIMIT) draw();
+  requestAnimationFrame(ring);
+}
+
+/* ---------- клавиатура: экранная и настоящая ---------- */
+const pad = $('pad');
+KEYS.flat().forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k;
+  if (/[A-D*#]/.test(k)) b.classList.add('r'); if (k === 'D') b.classList.add('dim');
+  b.setAttribute('aria-label', {'#':'проверить','*':'стереть цифру','A':'новая игра','B':'листать ходы','C':'стереть всё','D':'сдаться'}[k] || k);
+  b.onclick = () => press(k); pad.appendChild(b); });
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = /^\d$/.test(e.key) ? e.key : e.key === 'Enter' ? '#' : e.key === 'Backspace' ? '*' : e.key === 'Escape' ? null : /^[abcd]$/i.test(e.key) ? e.key.toUpperCase() : null;
+  if (!k) return; e.preventDefault(); press(k);
+  const b = [...pad.children].find(x => x.textContent === k); if (b){ b.classList.add('pr'); setTimeout(() => b.classList.remove('pr'), 110); } });
+document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMode(+b.dataset.n, +b.dataset.t));
+
+/* ---------- меню ---------- */
+const drawer = $('drawer'), scrim = $('scrim'), menuBtn = $('menuBtn');
+const curT = () => document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+function renderDrawer(){
+  const links = (typeof CONFIG !== 'undefined' && CONFIG.links) || [];
+  $('drawerBody').innerHTML = `
+    <div class="dr-sec"><h3>Ещё на станции ИМИ</h3>
+      <a class="dr-item" href="./"><span>🗺</span>Квест «Три острова»</a>
+      <a class="dr-item" href="globus.html"><span>🌍</span>Карта и глобус</a>
+      <a class="dr-item" href="globus.html#geom"><span>🔺</span>Три геометрии</a></div>
+    <div class="dr-sec"><h3>ИМИ МПГУ</h3>
+      <div class="dr-links">${links.map((l, k) => `<a class="dr-link${k === 0 ? ' main' : ''}" href="${l.url}" target="_blank" rel="noopener">${l.img ? `<img class="ava" src="${l.img}" alt="" width="28" height="28" loading="lazy">` : ''}<b>${esc(l.title)}</b><small>${l.sub === 'Telegram' ? 'TG' : 'VK'}</small></a>`).join('')}</div></div>
+    <div class="dr-sec dr-row"><button class="dr-mini" id="drTheme">${curT() === 'dark' ? '☀️ Светлая' : '🌙 Тёмная'}</button></div>`;
+  $('drTheme').onclick = () => { const nx = curT() === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = nx; try{ localStorage.setItem('imi_quest_theme', nx); }catch(e){} renderDrawer(); };
+}
+function openMenu(){ renderDrawer(); drawer.classList.add('open'); drawer.removeAttribute('inert'); drawer.setAttribute('aria-hidden', 'false');
+  scrim.classList.remove('hidden'); requestAnimationFrame(() => scrim.classList.add('show')); menuBtn.setAttribute('aria-expanded', 'true'); $('menuClose').focus(); }
+function closeMenu(){ if (!drawer.classList.contains('open')) return; drawer.classList.remove('open'); drawer.setAttribute('inert', ''); drawer.setAttribute('aria-hidden', 'true');
+  scrim.classList.remove('show'); setTimeout(() => scrim.classList.add('hidden'), 250); menuBtn.setAttribute('aria-expanded', 'false'); }
+menuBtn.onclick = openMenu; scrim.onclick = closeMenu; $('menuClose').onclick = () => { closeMenu(); menuBtn.focus(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+/* ---------- старт ---------- */
+let m = '4:240'; try{ m = localStorage.getItem('imi_bulls_mode') || m; }catch(e){}
+const [mn, mt] = m.split(':').map(Number); setMode([3, 4].includes(mn) ? mn : 4, [0, 120, 240].includes(mt) ? mt : 240);
+requestAnimationFrame(ring);
+})();
+</script>
+</body>
+</html>

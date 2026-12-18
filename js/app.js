@@ -538,6 +538,9 @@ function renderDrawer(openHow=false){
       </ol>
       <div class="dr-tip">💡 Остров можно отложить и вернуться — прогресс сохранится</div>
     </details>
+    <div class="dr-sec"><h3>Ещё на станции ИМИ</h3>
+      <a class="dr-item" href="globus.html"><span>🌍</span>Карта и глобус<small>как летают самолёты</small></a>
+      <a class="dr-item" href="bulls.html"><span>🐂</span>Быки и коровы<small>угадай число</small></a></div>
     <div class="dr-sec"><h3>ИМИ МПГУ</h3>
       <div class="dr-links">${CONFIG.links.map((l,k)=>`<a class="dr-link${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener">${l.img?`<img class="ava" src="${l.img}" alt="" width="28" height="28" loading="lazy">`:""}<b>${esc(l.title)}</b><small>${l.sub==="Telegram"?"TG":"VK"}</small></a>`).join("")}</div></div>
     <div class="dr-sec dr-row">
