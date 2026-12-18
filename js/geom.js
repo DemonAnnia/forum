@@ -12,9 +12,9 @@ const svgPt = (svg, e) => { const r = svg.getBoundingClientRect(); return [(e.cl
 /* общая логика перетаскивания: hit(x,y) → индекс вершины или -1; move(i,x,y); bg(dx,dy) — фон */
 function draggable(svg, hit, move, bg) {
   let cur = null, last = null;
-  svg.addEventListener("pointerdown", e => { const p = svgPt(svg, e); cur = hit(p); last = p; try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+  svg.addEventListener("pointerdown", e => { const p = svgPt(svg, e); cur = hit(p); svg.dispatchEvent(new Event("g3grab")); last = p; try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
   svg.addEventListener("pointermove", e => { if (cur === null) return; const p = svgPt(svg, e);
-    if (cur >= 0) move(cur, p); else if (bg) bg(p[0] - last[0], p[1] - last[1]); last = p; });
+    if (cur >= 0) move(cur, p); else if (bg) bg(p[0] - last[0], p[1] - last[1], p, last); last = p; });
   const up = () => { cur = null; }; svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
 }
 function nearest(pts, p, r) { let b = -1, bd = r * r; pts.forEach((q, i) => { if (!q) return; const d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; if (d < bd) { bd = d; b = i; } }); return b; }
@@ -100,8 +100,20 @@ function hyper() {
   const svg = document.getElementById("g3Hyper"), col = "var(--g3-orange)", R = S / 2 - 10, C = S / 2;
   const TA = 2 * Math.PI / 7, TR = Math.tanh(Math.acosh(Math.cos(TA) / (1 - Math.cos(TA))) / 2);                        // правильные треугольники {3,7}: по 7 у каждой вершины
   const START = [[0, 0], [TR * Math.cos(-Math.PI / 2 - TA / 2), TR * Math.sin(-Math.PI / 2 - TA / 2)], [TR * Math.cos(-Math.PI / 2 + TA / 2), TR * Math.sin(-Math.PI / 2 + TA / 2)]];
-  let Z = START.map(z => z.slice());
+  let Z = START.map(z => z.slice()), seed = START.map(z => z.slice()), seedPar = 0;
   const g = el("g", {}, svg);
+  // сдвиг плоскости Лобачевского (преобразование Мёбиуса): z → (z + b) / (1 + b̄z). Прямые переходят в прямые, углы и размеры сохраняются
+  const mob = (z, b) => { const nx = z[0] + b[0], ny = z[1] + b[1], dx = 1 + b[0] * z[0] + b[1] * z[1], dy = b[0] * z[1] - b[1] * z[0], d = dx * dx + dy * dy;
+    let r = [(nx * dx + ny * dy) / d, (ny * dx - nx * dy) / d]; const l = Math.hypot(...r); if (l > 0.9999) r = [r[0] / l * 0.9999, r[1] / l * 0.9999]; return r; };
+  function shift(b) {
+    Z = Z.map(z => mob(z, b)); seed = seed.map(z => mob(z, b));
+    const cen = t => Math.hypot((t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3);
+    for (let k = 0; k < 30; k++) { let best = null, bc = cen(seed);                 // держим «затравочную» плитку у центра
+      for (let i = 0; i < 3; i++) { const p = seed[i], q = seed[(i + 1) % 3], nt = [p, q, reflect(seed[(i + 2) % 3], p, q)]; const c = cen(nt); if (c < bc - 1e-9) { bc = c; best = nt; } }
+      if (!best) break; seed = best; seedPar = 1 - seedPar; }
+    tiles = null;
+  }
+  let raf = 0; const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
   const toS = z => [C + z[0] * R, C + z[1] * R], toZ = p => [(p[0] - C) / R, (p[1] - C) / R];
   // окружность-«прямая» через p и q: перпендикулярна краю круга (или диаметр)
   function geo(p, q) {
@@ -136,9 +148,10 @@ function hyper() {
     el("circle", { cx: C, cy: C, r: R, class: "g3-rim" }, g);
     const ang = Z.map((p, i) => { const u = tangentAt(p, Z[(i + 1) % 3]), v = tangentAt(p, Z[(i + 2) % 3]);
       return Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1]))) * deg; });
-    const P = Z.map(toS); angleLabels(g, P, ang, col); vertices(g, P, col);
+    const P = Z.map(toS), big = Math.max(...P.map((p, i) => Math.hypot(p[0] - P[(i + 1) % 3][0], p[1] - P[(i + 1) % 3][1]))) > 45;
+    if (big) angleLabels(g, P, ang, col); vertices(g, P, col);
     const s = ang.reduce((a, b) => a + b, 0);
-    setOut("g3HyperOut", s, `${ints(ang).join(" + ")} = ${Math.round(s)}°<br>Не хватает <b>${f1(180 - s)}°</b>. Растяни треугольник к краю — не хватать будет всё больше.`);
+    setOut("g3HyperOut", s, `${ints(ang).join(" + ")} = ${Math.round(s)}°<br>Не хватает <b>${f1(180 - s)}°</b>. Когда двигаешь плоскость, треугольник рисуется то крупно, то мелко, а углы не меняются: это тот же самый треугольник.`);
   }
   // мозаика: отражаем исходный треугольник через его стороны, пока плитки не станут меньше пикселя
   let tiles = null;
@@ -149,7 +162,7 @@ function hyper() {
   }
   function mosaic() {
     const seen = new Set(), out = ["", ""], key = t => t.map(v => v.map(x => Math.round(x * 1e4)).join(",")).sort().join(";");
-    const queue = [[START, 0]]; seen.add(key(START)); let n = 0;
+    const queue = [[seed, seedPar]]; seen.add(key(seed)); let n = 0;
     while (queue.length && n < 6000) { const [t, par] = queue.shift(); n++;
       const a = toS(t[0]); out[par] += `M${a[0].toFixed(1)},${a[1].toFixed(1)}${seg(t[0], t[1])}${seg(t[1], t[2])}${seg(t[2], t[0])}Z`;
       for (let i = 0; i < 3; i++) { const p = t[i], q = t[(i + 1) % 3], o = t[(i + 2) % 3];
@@ -157,8 +170,22 @@ function hyper() {
         if (per * R < 6) continue; const k = key(nt); if (seen.has(k)) continue; seen.add(k); queue.push([nt, 1 - par]); } }
     return out;
   }
-  draggable(svg, p => nearest(Z.map(toS), p, 28), (i, p) => { let z = toZ(p); const l = Math.hypot(...z); if (l > 0.93) z = [z[0] / l * 0.93, z[1] / l * 0.93]; Z[i] = z; draw(); });
-  document.querySelector('[data-g3reset="hyper"]').onclick = () => { Z = START.map(z => z.slice()); draw(); };
+  // тянешь за пустое место — едет вся плоскость: точка под пальцем следует за пальцем
+  function pan(z0, z1) {
+    const dz = [z1[0] - z0[0], z1[1] - z0[1]], u = z0[0] * z0[0] - z0[1] * z0[1], v = 2 * z0[0] * z0[1], det = 1 - u * u - v * v;
+    if (det < 0.02 || Math.hypot(...z0) > 0.97) return;
+    let b = [((1 + u) * dz[0] + v * dz[1]) / det, (v * dz[0] + (1 - u) * dz[1]) / det]; const l = Math.hypot(...b); if (l > 0.25) b = [b[0] / l * 0.25, b[1] / l * 0.25];
+    shift(b); redraw();
+  }
+  let walkT = 0;
+  const walkBtn = document.getElementById("g3Walk");
+  function stopWalk() { if (walkT) { cancelAnimationFrame(walkT); walkT = 0; walkBtn.textContent = "▶ Идти к краю"; } }
+  walkBtn.onclick = () => { if (walkT) return stopWalk(); walkBtn.textContent = "⏸ Стоп"; const t0 = performance.now();
+    const step = now => { if (now - t0 > 6000) return stopWalk(); shift([-0.012, 0]); draw(); walkT = requestAnimationFrame(step); }; walkT = requestAnimationFrame(step); };
+  svg.addEventListener("g3grab", stopWalk);
+  draggable(svg, p => nearest(Z.map(toS), p, 28), (i, p) => { let z = toZ(p); const l = Math.hypot(...z); if (l > 0.93) z = [z[0] / l * 0.93, z[1] / l * 0.93]; Z[i] = z; redraw(); },
+    (dx, dy, p, last) => pan(toZ(last), toZ(p)));
+  document.querySelector('[data-g3reset="hyper"]').onclick = () => { stopWalk(); Z = START.map(z => z.slice()); seed = START.map(z => z.slice()); seedPar = 0; tiles = null; draw(); };
   draw();
 }
 
