@@ -111,6 +111,11 @@ body.picking #map{cursor:crosshair}
 .gl-fld .sc-list{top:100%;margin-top:4px}
 .gl-own-note{margin-top:8px}
 .sc-opt small{color:var(--muted);margin-left:6px}
+.gl-speed{display:inline-flex;border:1px solid var(--border);border-radius:12px;overflow:hidden;flex:none}
+.gl-speed button{border:0;background:var(--bg);color:var(--muted);font:inherit;font-size:.85em;font-weight:700;min-height:44px;min-width:46px;padding:0 10px;cursor:pointer}
+.gl-speed button+button{border-left:1px solid var(--border)}
+.gl-speed button.on{background:var(--accent-soft);color:var(--navy)}
+@media (max-width:860px){ .gl-long{display:none} .gl-race{flex-wrap:wrap;row-gap:6px} .gl-race .btn{flex:1 1 0;min-width:0} .gl-speed button{min-height:48px;min-width:44px;padding:0 8px} #raceOut{flex-basis:100%} }
 </style>
 </head>
 <body>
@@ -154,7 +159,8 @@ body.picking #map{cursor:crosshair}
   </div>
 
   <div class="card compact gl-race">
-    <button class="btn" id="go" type="button">✈ Запустить самолёты</button>
+    <button class="btn" id="go" type="button">✈ Запустить<span class="gl-long"> самолёты</span></button>
+    <div class="gl-speed" role="group" aria-label="Скорость анимации"><button type="button" data-sp="0.5">0,5×</button><button type="button" data-sp="1">1×</button><button type="button" data-sp="2">2×</button></div>
     <span id="raceOut">Оба летят с одной скоростью — 850 км/ч</span>
   </div>
 
@@ -531,6 +537,11 @@ mapSvg.addEventListener("click",e=>{
 });
 
 /* ---- гонка самолётов ---- */
+let raceSpeed=1; try{ raceSpeed=+localStorage.getItem("imi_globus_speed")||1; }catch(e){}
+function showSpeed(){ document.querySelectorAll(".gl-speed button").forEach(b=>b.classList.toggle("on", +b.dataset.sp===raceSpeed)); }
+document.querySelectorAll(".gl-speed button").forEach(b=>b.onclick=()=>{ raceSpeed=+b.dataset.sp; try{localStorage.setItem("imi_globus_speed",raceSpeed)}catch(e){} showSpeed();
+  if(race) document.getElementById("go").click(); });   // поменяли скорость во время полёта — перезапускаем
+showSpeed();
 let race=null;
 function stopRace(){ if(race) cancelAnimationFrame(race.id); race=null; M.planes&&(M.planes.innerHTML=""); G.planes&&(G.planes.innerHTML=""); }
 function planeAt(coords, f){ const r=along(coords,f); return r; }
@@ -553,7 +564,7 @@ function drawPlanes(){
 document.getElementById("go").onclick=()=>{
   if(!gcC.length) return;
   stopRace();
-  const dg=gcDist(A,B), dr=rhDist(A,B), T=6000*dr/Math.max(dg,dr); // длинный маршрут — ~6 с
+  const dg=gcDist(A,B), dr=rhDist(A,B), T=11000/raceSpeed; // долгий самолёт летит ~11 с при 1×, ~22 с при 0,5×
   const t0=performance.now(), out=document.getElementById("raceOut");
   const tick=now=>{
     const s=(now-t0)/T*Math.max(dg,dr); // пройдено км
