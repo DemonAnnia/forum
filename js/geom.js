@@ -95,102 +95,97 @@ function sphere() {
   draw();
 }
 
-/* ---------- 3. Плоскость Лобачевского (модель Пуанкаре в круге) ---------- */
-function hyper() {
-  const svg = document.getElementById("g3Hyper"), col = "var(--g3-orange)", R = S / 2 - 10, C = S / 2;
-  const TA = 2 * Math.PI / 7, TR = Math.tanh(Math.acosh(Math.cos(TA) / (1 - Math.cos(TA))) / 2);                        // правильные треугольники {3,7}: по 7 у каждой вершины
-  const START = [[0, 0], [TR * Math.cos(-Math.PI / 2 - TA / 2), TR * Math.sin(-Math.PI / 2 - TA / 2)], [TR * Math.cos(-Math.PI / 2 + TA / 2), TR * Math.sin(-Math.PI / 2 + TA / 2)]];
-  let Z = START.map(z => z.slice()), seed = START.map(z => z.slice()), seedPar = 0;
-  const g = el("g", {}, svg);
-  // сдвиг плоскости Лобачевского (преобразование Мёбиуса): z → (z + b) / (1 + b̄z). Прямые переходят в прямые, углы и размеры сохраняются
-  const mob = (z, b) => { const nx = z[0] + b[0], ny = z[1] + b[1], dx = 1 + b[0] * z[0] + b[1] * z[1], dy = b[0] * z[1] - b[1] * z[0], d = dx * dx + dy * dy;
-    let r = [(nx * dx + ny * dy) / d, (ny * dx - nx * dy) / d]; const l = Math.hypot(...r); if (l > 0.9999) r = [r[0] / l * 0.9999, r[1] / l * 0.9999]; return r; };
-  function shift(b) {
-    Z = Z.map(z => mob(z, b)); seed = seed.map(z => mob(z, b));
-    const cen = t => Math.hypot((t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3);
-    for (let k = 0; k < 30; k++) { let best = null, bc = cen(seed);                 // держим «затравочную» плитку у центра
-      for (let i = 0; i < 3; i++) { const p = seed[i], q = seed[(i + 1) % 3], nt = [p, q, reflect(seed[(i + 2) % 3], p, q)]; const c = cen(nt); if (c < bc - 1e-9) { bc = c; best = nt; } }
-      if (!best) break; seed = best; seedPar = 1 - seedPar; }
-    tiles = null;
-  }
-  let raf = 0; const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
-  const toS = z => [C + z[0] * R, C + z[1] * R], toZ = p => [(p[0] - C) / R, (p[1] - C) / R];
-  // окружность-«прямая» через p и q: перпендикулярна краю круга (или диаметр)
-  function geo(p, q) {
-    const cr = p[0] * q[1] - p[1] * q[0];
-    if (Math.abs(cr) < 1e-6) return null;                         // p, q и центр на одной прямой — это диаметр
-    const pp = p[0] ** 2 + p[1] ** 2 + 1, qq = q[0] ** 2 + q[1] ** 2 + 1; // центр c: |c|² = r² + 1, c·p = (|p|²+1)/2, c·q = (|q|²+1)/2
-    const cx = (pp * q[1] - qq * p[1]) / (2 * cr), cy = (qq * p[0] - pp * q[0]) / (2 * cr);
-    return { c: [cx, cy], r: Math.sqrt(cx * cx + cy * cy - 1) };
-  }
-  function tangentAt(p, q) {                                       // направление «прямой» из p в сторону q
-    const G = geo(p, q); let t;
-    if (!G) t = [q[0] - p[0], q[1] - p[1]];
-    else { const n = [p[0] - G.c[0], p[1] - G.c[1]]; t = [-n[1], n[0]]; if (t[0] * (q[0] - p[0]) + t[1] * (q[1] - p[1]) < 0) t = [-t[0], -t[1]]; }
-    const l = Math.hypot(...t) || 1; return [t[0] / l, t[1] / l];
-  }
-  function seg(p, q) {
-    const G = geo(p, q), a = toS(p), b = toS(q);
-    if (!G) return `L${b[0]},${b[1]}`;
-    const cr = (p[0] - G.c[0]) * (q[1] - G.c[1]) - (p[1] - G.c[1]) * (q[0] - G.c[0]);
-    return `A${G.r * R},${G.r * R} 0 0 ${cr > 0 ? 1 : 0} ${b[0]},${b[1]}`;
-  }
+/* ---------- 3. Седло (геометрия Лобачевского): z = a(x² − y²), кривизна везде отрицательная ---------- */
+function saddle() {
+  const cv = document.getElementById("g3Hyper"), ctx = cv.getContext("2d"), AS = 0.5, C = S / 2, K = 132;
+  const START = [[0.74 * Math.cos(1.75), 0.74 * Math.sin(1.75)], [0.74 * Math.cos(-0.35), 0.74 * Math.sin(-0.35)], [0.74 * Math.cos(-2.45), 0.74 * Math.sin(-2.45)]];
+  let V = START.map(v => v.slice()), az = 0.35, el = 0.72, auto = true, sides = null, dpr = 1;
+  const P = (x, y) => [x, y, AS * (x * x - y * y)];
+  const view = q => { const ca = Math.cos(az), sa = Math.sin(az), x1 = q[0] * ca - q[1] * sa, y1 = q[0] * sa + q[1] * ca, ce = Math.cos(el), se = Math.sin(el);
+    return [C + K * x1, C + 10 - K * (q[2] * ce + y1 * se), y1 * ce - q[2] * se]; };   // экранные x, y и глубина (больше — дальше)
+  // кратчайший путь по поверхности: «натягиваем нитку» — минимизируем энергию ломаной
+  function relax(pts, it) { const n = pts.length;
+    for (let k = 0; k < it; k++) for (let i = 1; i < n - 1; i++) { const [x, y] = pts[i], a = P(...pts[i - 1]), b = P(...pts[i + 1]), c = P(x, y);
+      const d = [2 * c[0] - a[0] - b[0], 2 * c[1] - a[1] - b[1], 2 * c[2] - a[2] - b[2]], zx = 2 * AS * x, zy = -2 * AS * y;
+      const gx = d[0] + d[2] * zx, gy = d[1] + d[2] * zy, g11 = 1 + zx * zx, g12 = zx * zy, g22 = 1 + zy * zy, det = g11 * g22 - g12 * g12;
+      pts[i] = [x - 0.5 * (g22 * gx - g12 * gy) / det, y - 0.5 * (g11 * gy - g12 * gx) / det]; }
+    return pts; }
+  const line = (p, q, N = 32) => Array.from({ length: N + 1 }, (_, i) => [p[0] + (q[0] - p[0]) * i / N, p[1] + (q[1] - p[1]) * i / N]);
+  function solve(it) { sides = [0, 1, 2].map(i => { let sd = sides && sides[i]; if (!sd) sd = line(V[i], V[(i + 1) % 3]); else { sd[0] = V[i]; sd[sd.length - 1] = V[(i + 1) % 3]; } return relax(sd, it); }); }
+  const tan = s => { const a = P(...s[0]), b = P(...s[1]), c = P(...s[2]), t = [0, 1, 2].map(k => (-3 * a[k] + 4 * b[k] - c[k]) / 2), l = Math.hypot(...t); return t.map(x => x / l); };
+  // цвета из темы
+  const probe = document.createElement("span"); document.body.appendChild(probe); probe.hidden = true;
+  const rgb = v => { probe.style.color = v; const m = getComputedStyle(probe).color.match(/[\d.]+/g); return m.slice(0, 3).map(Number); };
+  const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t), css = c => `rgb(${c.map(x => Math.round(Math.max(0, Math.min(255, x)))).join(",")})`;
+  let pal;
+  function theme() { const card = rgb("var(--card)"), or = rgb("var(--g3-orange)"), dark = (card[0] + card[1] + card[2]) / 3 < 120;
+    pal = { base: mix(card, or, dark ? .35 : .22), shade: mix(card, or, dark ? .1 : .7).map(x => x * (dark ? .55 : .8)), hi: mix(card, [255, 255, 255], dark ? .25 : .9), line: mix(card, or, dark ? .55 : .45), or, card, ink: rgb("var(--text)") }; }
+  const L = (() => { const l = [-0.45, -0.35, 0.82], n = Math.hypot(...l); return l.map(x => x / n); })();
+  function fit() { dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = S * dpr; cv.height = S * dpr; }
   function draw() {
-    g.innerHTML = "";
-    el("circle", { cx: C, cy: C, r: R, class: "g3-sea" }, g);
-    if (!tiles) tiles = mosaic();
-    el("path", { d: tiles[1], class: "g3-tile", fill: "var(--g3-orange)", opacity: .13 }, g);
-    el("path", { d: tiles[0] + tiles[1], class: "g3-tileln", fill: "none" }, g);
-    const E = Z.map(toS);                                         // «обычный» треугольник через те же точки — для сравнения
-    el("path", { d: "M" + E.map(p => p.join(",")).join("L") + "Z", class: "g3-ghost", fill: "none" }, g);
-    const A = toS(Z[0]);
-    el("path", { d: `M${A[0]},${A[1]}${seg(Z[0], Z[1])}${seg(Z[1], Z[2])}${seg(Z[2], Z[0])}Z`, class: "g3-tri", fill: "var(--g3-orange-soft)", stroke: col }, g);
-    el("circle", { cx: C, cy: C, r: R, class: "g3-rim" }, g);
-    const ang = Z.map((p, i) => { const u = tangentAt(p, Z[(i + 1) % 3]), v = tangentAt(p, Z[(i + 2) % 3]);
-      return Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1]))) * deg; });
-    const P = Z.map(toS), big = Math.max(...P.map((p, i) => Math.hypot(p[0] - P[(i + 1) % 3][0], p[1] - P[(i + 1) % 3][1]))) > 45;
-    if (big) angleLabels(g, P, ang, col); vertices(g, P, col);
+    if (!pal) theme(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, S, S);
+    const NR = 14, NT = 64, quads = [];
+    const pt = (i, j) => { const r = i / NR, t = j / NT * 2 * Math.PI; return [r * Math.cos(t), r * Math.sin(t)]; };
+    const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el), cam = [-sa * ce * 0, 0, 0];
+    const vdir = [Math.sin(az) * Math.cos(el) * 0 + (-sa) * 0, 0, 0];
+    for (let i = 0; i < NR; i++) for (let j = 0; j < NT; j++) {
+      const cs = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)], m = [(cs[0][0] + cs[2][0]) / 2, (cs[0][1] + cs[2][1]) / 2];
+      const n0 = [-2 * AS * m[0], 2 * AS * m[1], 1], nl = Math.hypot(...n0), n = n0.map(x => x / nl);
+      const pr = cs.map(c => view(P(...c))), d = (pr[0][2] + pr[1][2] + pr[2][2] + pr[3][2]) / 4;
+      // какая сторона к нам: нормаль в координатах камеры
+      const ny1 = n[0] * sa + n[1] * ca, facing = n[2] * se - ny1 * ce;       // >0 — смотрим на верхнюю сторону
+      let lam = n[0] * L[0] + n[1] * L[1] + n[2] * L[2]; if (facing < 0) lam = -lam * 0.7;
+      quads.push([d, pr, Math.max(0, lam)]); }
+    quads.sort((a, b) => b[0] - a[0]);
+    for (const [, pr, lam] of quads) { const t = Math.pow(lam, .9), c = mix(mix(pal.shade, pal.base, Math.min(1, t * 1.5)), pal.hi, Math.max(0, (t - .6) / .4) * .7);
+      ctx.fillStyle = ctx.strokeStyle = css(c); ctx.lineWidth = .7; ctx.beginPath(); pr.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    // сетка
+    ctx.strokeStyle = css(pal.line); ctx.globalAlpha = .55; ctx.lineWidth = 1;
+    for (let k = -4; k <= 4; k++) for (const dir of [0, 1]) { const c = k / 5, mm = Math.sqrt(1 - c * c); ctx.beginPath();
+      for (let i = 0; i <= 40; i++) { const u = -mm + 2 * mm * i / 40, q = view(P(...(dir ? [c, u] : [u, c]))); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke(); }
+    ctx.globalAlpha = 1; ctx.lineWidth = 1.6; ctx.beginPath();
+    for (let i = 0; i <= 120; i++) { const t = i / 120 * 2 * Math.PI, q = view(P(Math.cos(t), Math.sin(t))); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke();
+    // треугольник
+    const ring = sides[0].concat(sides[1].slice(1), sides[2].slice(1)).map(q => view(P(...q)));
+    ctx.beginPath(); ring.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+    ctx.fillStyle = `rgba(${pal.or.join(",")},.28)`; ctx.fill(); ctx.strokeStyle = css(pal.or); ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.stroke();
+    const ang = [0, 1, 2].map(i => { const u = tan(sides[i]), w = tan(sides[(i + 2) % 3].slice().reverse()); return Math.acos(Math.max(-1, Math.min(1, u[0] * w[0] + u[1] * w[1] + u[2] * w[2]))) * deg; });
+    const Pv = V.map(v => view(P(...v))), cx = (Pv[0][0] + Pv[1][0] + Pv[2][0]) / 3, cy = (Pv[0][1] + Pv[1][1] + Pv[2][1]) / 3, iv = ints(ang);
+    ctx.font = "900 17px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    Pv.forEach((p, i) => { ctx.beginPath(); ctx.arc(p[0], p[1], 9, 0, 7); ctx.fillStyle = css(pal.or); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = css(pal.card); ctx.stroke();
+      const dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy) || 1; let x = p[0] + dx / l * 27, y = p[1] + dy / l * 27;
+      x = Math.max(18, Math.min(S - 18, x)); y = Math.max(12, Math.min(S - 12, y));
+      ctx.lineWidth = 4; ctx.strokeStyle = css(pal.card); ctx.strokeText(iv[i] + "°", x, y); ctx.fillStyle = css(pal.ink); ctx.fillText(iv[i] + "°", x, y); });
     const s = ang.reduce((a, b) => a + b, 0);
-    setOut("g3HyperOut", s, `${ints(ang).join(" + ")} = ${Math.round(s)}°<br>Не хватает <b>${f1(180 - s)}°</b>. Когда двигаешь плоскость, треугольник рисуется то крупно, то мелко, а углы не меняются: это тот же самый треугольник.`);
+    setOut("g3HyperOut", s, `${iv.join(" + ")} = ${Math.round(s)}°<br>Не хватает <b>${f1(180 - s)}°</b>. Чем больше треугольник, тем больше не хватает.`);
   }
-  // мозаика: отражаем исходный треугольник через его стороны, пока плитки не станут меньше пикселя
-  let tiles = null;
-  function reflect(x, p, q) {
-    const G = geo(p, q);
-    if (!G) { const u = Math.hypot(...p) > Math.hypot(...q) ? p : q, l = Math.hypot(...u), e = [u[0] / l, u[1] / l], d = x[0] * e[0] + x[1] * e[1]; return [2 * d * e[0] - x[0], 2 * d * e[1] - x[1]]; }
-    const dx = x[0] - G.c[0], dy = x[1] - G.c[1], k = G.r * G.r / (dx * dx + dy * dy); return [G.c[0] + dx * k, G.c[1] + dy * k];
-  }
-  function mosaic() {
-    const seen = new Set(), out = ["", ""], key = t => t.map(v => v.map(x => Math.round(x * 1e4)).join(",")).sort().join(";");
-    const queue = [[seed, seedPar]]; seen.add(key(seed)); let n = 0;
-    while (queue.length && n < 6000) { const [t, par] = queue.shift(); n++;
-      const a = toS(t[0]); out[par] += `M${a[0].toFixed(1)},${a[1].toFixed(1)}${seg(t[0], t[1])}${seg(t[1], t[2])}${seg(t[2], t[0])}Z`;
-      for (let i = 0; i < 3; i++) { const p = t[i], q = t[(i + 1) % 3], o = t[(i + 2) % 3];
-        const nt = [p, q, reflect(o, p, q)]; const per = Math.max(...[0, 1, 2].map(j => Math.hypot(nt[j][0] - nt[(j + 1) % 3][0], nt[j][1] - nt[(j + 1) % 3][1])));
-        if (per * R < 6) continue; const k = key(nt); if (seen.has(k)) continue; seen.add(k); queue.push([nt, 1 - par]); } }
-    return out;
-  }
-  // тянешь за пустое место — едет вся плоскость: точка под пальцем следует за пальцем
-  function pan(z0, z1) {
-    const dz = [z1[0] - z0[0], z1[1] - z0[1]], u = z0[0] * z0[0] - z0[1] * z0[1], v = 2 * z0[0] * z0[1], det = 1 - u * u - v * v;
-    if (det < 0.02 || Math.hypot(...z0) > 0.97) return;
-    let b = [((1 + u) * dz[0] + v * dz[1]) / det, (v * dz[0] + (1 - u) * dz[1]) / det]; const l = Math.hypot(...b); if (l > 0.25) b = [b[0] / l * 0.25, b[1] / l * 0.25];
-    shift(b); redraw();
-  }
-  let walkT = 0;
-  const walkBtn = document.getElementById("g3Walk");
-  function stopWalk() { if (walkT) { cancelAnimationFrame(walkT); walkT = 0; walkBtn.textContent = "▶ Идти к краю"; } }
-  walkBtn.onclick = () => { if (walkT) return stopWalk(); walkBtn.textContent = "⏸ Стоп"; const t0 = performance.now();
-    const step = now => { if (now - t0 > 6000) return stopWalk(); shift([-0.012, 0]); draw(); walkT = requestAnimationFrame(step); }; walkT = requestAnimationFrame(step); };
-  svg.addEventListener("g3grab", stopWalk);
-  draggable(svg, p => nearest(Z.map(toS), p, 28), (i, p) => { let z = toZ(p); const l = Math.hypot(...z); if (l > 0.93) z = [z[0] / l * 0.93, z[1] / l * 0.93]; Z[i] = z; redraw(); },
-    (dx, dy, p, last) => pan(toZ(last), toZ(p)));
-  document.querySelector('[data-g3reset="hyper"]').onclick = () => { stopWalk(); Z = START.map(z => z.slice()); seed = START.map(z => z.slice()); seedPar = 0; tiles = null; draw(); };
-  draw();
+  // мышь/палец
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * S / r.width, (e.clientY - r.top) * S / r.height]; };
+  function pick(p) { let best = -1, bd = 28 * 28, bz = 1e9; V.forEach((v, i) => { const q = view(P(...v)), d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; if (d < bd || (d < 400 && q[2] < bz)) { if (d < bd) bd = d; bz = q[2]; best = i; } }); return best; }
+  function onSurface(p) { let best = null, bd = 1e9;                // ближайшая видимая точка седла под пальцем
+    for (let i = 0; i <= 50; i++) for (let j = 0; j <= 50; j++) { const x = -1 + i / 25, y = -1 + j / 25; if (x * x + y * y > 0.9) continue;
+      const q = view(P(x, y)), d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + 0 * q[2]; if (d < bd - 4 || (Math.abs(d - bd) <= 4 && q[2] < (best ? view(P(...best))[2] : 1e9))) { bd = d; best = [x, y]; } }
+    if (!best) return null; let [x, y] = best, h = 0.02;
+    for (let k = 0; k < 25; k++) { const f = (a, b) => { const q = view(P(a, b)); return (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; }, f0 = f(x, y);
+      const gx = (f(x + 1e-4, y) - f0) / 1e-4, gy = (f(x, y + 1e-4) - f0) / 1e-4, g = Math.hypot(gx, gy) || 1; const nx = x - h * gx / g, ny = y - h * gy / g;
+      if (f(nx, ny) < f0) { x = nx; y = ny; } else h /= 2; }
+    const r = Math.hypot(x, y); if (r > 0.94) { x *= 0.94 / r; y *= 0.94 / r; } return [x, y]; }
+  let cur = null, last = null, raf = 0;
+  const redraw = (it = 40) => { solve(it); if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+  cv.addEventListener("pointerdown", e => { auto = false; const p = pos(e); cur = pick(p); last = p; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+  cv.addEventListener("pointermove", e => { if (cur === null) return; const p = pos(e);
+    if (cur >= 0) { const q = onSurface(p); if (q) { V[cur] = q; redraw(60); } }
+    else { az -= (p[0] - last[0]) * 0.012; el = Math.max(0.45, Math.min(1.25, el + (p[1] - last[1]) * 0.01)); redraw(0); }
+    last = p; });
+  const up = () => { cur = null; redraw(200); }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  function spin() { if (auto && !document.getElementById("tabGeom").hidden) { az += 0.006; draw(); } requestAnimationFrame(spin); }
+  document.querySelector('[data-g3reset="hyper"]').onclick = () => { V = START.map(v => v.slice()); sides = null; az = 0.5; el = 0.62; auto = true; solve(600); draw(); };
+  new MutationObserver(() => { pal = null; draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  fit(); solve(600); draw(); requestAnimationFrame(spin);
 }
 
 let ready = false;
 window.initGeom = () => { if (ready) return; ready = true;
-  ["g3Plane", "g3Sphere", "g3Hyper"].forEach(id => document.getElementById(id).setAttribute("viewBox", `0 0 ${S} ${S}`));
-  plane(); sphere(); hyper(); };
+  ["g3Plane", "g3Sphere"].forEach(id => document.getElementById(id).setAttribute("viewBox", `0 0 ${S} ${S}`));
+  plane(); sphere(); saddle(); };
 })();
