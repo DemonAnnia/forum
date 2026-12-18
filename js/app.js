@@ -279,6 +279,12 @@ function renderBlock(bk){
   document.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>choosePath(bk,x.dataset.p));
 }
 
+/* формулы в задачах записаны в LaTeX: $...$ → KaTeX (если библиотека не загрузилась, остаётся текст) */
+function renderMath(node){
+  if (!node || typeof renderMathInElement!=="function") return;
+  try{ renderMathInElement(node,{delimiters:[{left:"$",right:"$",display:false}],throwOnError:false,strict:false}); }catch(e){}
+}
+
 function renderTask(bk, st, idx, b){
   const t = byId[st.tasks[idx]], wrong = st.wrong[idx];
   const dots = st.solved.map((v,j)=>`<i class="${v?"done":j===idx?"cur":""} ${st.path}"></i>`).join("");
@@ -297,6 +303,7 @@ function renderTask(bk, st, idx, b){
     <div id="changeBox" class="confirm hidden"><p>Решённые задачи этого острова не сохранятся. Сменить тропу?</p>
       <div class="row"><button class="btn" id="chYes">Да, сменить</button><button class="btn secondary" id="chNo">Остаться</button></div></div>
   </section>`;
+  renderMath(document.getElementById("taskCard"));
   const ans=document.getElementById("ans"), msg=document.getElementById("msg");
   ans.oninput=()=>msg.classList.add("hidden");
   const check=()=>{
