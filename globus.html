@@ -6,10 +6,17 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#2b619a">
 <title>Карта и глобус — ИМИ МПГУ</title>
-<meta name="description" content="Карта и глобус рядом: почему кратчайший путь самолёта на карте выглядит дугой.">
+<meta name="description" content="Почему самолёт из Москвы в Анадырь летит «дугой»: плоская карта и глобус рядом, гонка двух самолётов и свой маршрут.">
 <meta property="og:title" content="Карта и глобус: где на самом деле короче?">
-<meta property="og:image" content="https://demonannia.github.io/forum/img/og-cover.jpg">
+<meta property="og:description" content="Почему самолёт из Москвы в Анадырь летит «дугой». Покрути глобус, запусти два самолёта наперегонки и проложи свой маршрут.">
+<meta property="og:image" content="https://demonannia.github.io/forum/img/og-globus.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta property="og:url" content="https://demonannia.github.io/forum/globus.html">
+<meta property="og:type" content="website">
 <meta property="og:site_name" content="ИМИ МПГУ">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo-imi.webp">
 <link rel="stylesheet" href="css/style.css?v=41">
 <script>
@@ -38,6 +45,9 @@ try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")d
 .city{fill:var(--navy);stroke:var(--card);stroke-width:2.5}
 .gl-lbl{font-weight:800;font-size:18px;fill:var(--text);paint-order:stroke;stroke:var(--gl-sea);stroke-width:4px;stroke-linejoin:round}
 .exit{font-weight:800;font-size:15px;fill:var(--teal);paint-order:stroke;stroke:var(--gl-sea);stroke-width:4px}
+.pl-country{fill:var(--muted);opacity:.7;font-weight:700;letter-spacing:.08em;paint-order:stroke;stroke:var(--gl-land);stroke-width:3px;pointer-events:none}
+.pl-city{fill:var(--text);opacity:.8;font-weight:600;paint-order:stroke;stroke:var(--gl-land);stroke-width:3px;pointer-events:none}
+.pl-dot{fill:var(--muted);opacity:.8}
 .plane-gc{fill:var(--teal)} .plane-rh{fill:var(--gl-rh)}
 .gl-leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:16px 0}
 .gl-leg .card{margin:0;display:flex;gap:14px;align-items:center}
@@ -52,6 +62,28 @@ try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")d
 body.picking .pick{display:block}
 body.picking #map{cursor:crosshair}
 #polar{margin-top:10px;font-size:.9em}
+
+@media (min-width:861px){ .gl-race{margin:16px 0 0} }
+@media (max-width:860px){
+  .gl-hero{padding:14px 16px}
+  .gl-hero h1{font-size:1.45em}
+  .gl-hero p{font-size:.92em}
+  /* маршруты — одной строкой с прокруткой, а не три ряда кнопок */
+  .gl-routes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px 2px;-webkit-overflow-scrolling:touch}
+  .gl-routes::-webkit-scrollbar{display:none}
+  .gl-routes button{flex:none;min-height:42px;padding:6px 14px}
+  .gl-grid{gap:10px}
+  .gl-grid .card{padding:10px}
+  .gl-grid h2{font-size:1.02em;margin-bottom:4px}
+  /* пуск самолётов — всегда под рукой внизу экрана */
+  .gl-race{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:20;margin:10px 0 0;padding:8px 8px 8px 10px;
+    flex-wrap:nowrap;gap:10px;box-shadow:0 8px 28px rgba(5,15,30,.28);border-color:var(--accent)}
+  .gl-race .btn{min-height:48px;padding:8px 16px;font-size:.95em;white-space:nowrap}
+  #raceOut{font-size:.82em;line-height:1.3}
+  .gl-leg{gap:10px;margin:12px 0}
+  .gl-leg .card{padding:10px 12px}
+  .gl-leg b{font-size:1.15em}
+}
 </style>
 </head>
 <body>
@@ -86,14 +118,14 @@ body.picking #map{cursor:crosshair}
     </div>
   </div>
 
-  <div class="gl-leg">
-    <div class="card compact"><i class="sw"></i><div><b id="dGc">—</b><span>бирюзовая: дуга большого круга — кратчайший путь</span></div></div>
-    <div class="card compact"><i class="sw rh"></i><div><b id="dRh">—</b><span id="dRhNote">серая: прямая на плоской карте</span></div></div>
-  </div>
-
   <div class="card compact gl-race">
     <button class="btn" id="go" type="button">✈ Запустить самолёты</button>
     <span id="raceOut">Оба летят с одной скоростью — 850 км/ч</span>
+  </div>
+
+  <div class="gl-leg">
+    <div class="card compact"><i class="sw"></i><div><b id="dGc">—</b><span>бирюзовая: дуга большого круга — кратчайший путь</span></div></div>
+    <div class="card compact"><i class="sw rh"></i><div><b id="dRh">—</b><span id="dRhNote">серая: прямая на плоской карте</span></div></div>
   </div>
 
   <div class="card">
@@ -177,6 +209,7 @@ function build(svg, store, isGlobe){
   store.land = el("path",{class:"land"},svg);
   store.borders = el("path",{class:"border"},svg);
   if(isGlobe) store.outline = el("path",{class:"outline"},svg);
+  store.places = el("g",{class:"places"},svg);
   store.rh = el("path",{class:"rh"},svg);
   store.gc = el("path",{class:"gc"},svg);
   store.exits = el("g",{},svg);
@@ -186,6 +219,9 @@ function build(svg, store, isGlobe){
 
 let gcC=[], rhC=[];
 function setRoute(a,b){
+  // «прямая на карте» идёт в короткую сторону: если короче через 180-й меридиан — сдвигаем долготу финиша на 360°
+  let bl=b[1]; while(bl-a[1]>180) bl-=360; while(bl-a[1]<-180) bl+=360;
+  if(bl!==b[1]) b=[b[0],bl,b[2]];
   A=a; B=b; gcC=gcLine(a,b); rhC=rhLine(a,b);
   const dg=gcDist(a,b), dr=rhDist(a,b);
   document.getElementById("dGc").textContent = "≈ " + km(dg);
@@ -241,14 +277,68 @@ function drawCities(store, proj, isGlobe){
     const ll=[c[1],c[2]];
     if(isGlobe && d3.geoDistance(ll, [-rot[0],-rot[1]]) > Math.PI/2) return;
     const p=proj(ll); if(!p) return;
-    el("circle",{class:"city",cx:p[0],cy:p[1],r:7},store.cities);
+    const kk=Math.max(1,(isGlobe?GS:MW)/((isGlobe?globeSvg:mapSvg).clientWidth||1)), fs=Math.min(34,18*Math.min(kk,1.8));
+    el("circle",{class:"city",cx:p[0],cy:p[1],r:7*Math.min(kk,1.6)},store.cities);
     const W=isGlobe?GS:MW, H=isGlobe?GS:MH, other=[A,B][1-i], op=other?proj([other[1],other[2]]):null;
     let right = op ? op[0] < p[0] : !i;           // подпись — в сторону от второго города
     if (p[0] < 120) right = true; if (p[0] > W-120) right = false;
     const below = p[1] < H-40;
-    const t=el("text",{class:"gl-lbl",x:p[0]+(right?12:-12),y:p[1]+(below?24:-14),"text-anchor":right?"start":"end"},store.cities);
+    const t=el("text",{class:"gl-lbl",x:p[0]+(right?12:-12)*Math.min(kk,1.6),y:p[1]+(below?fs*1.3:-fs*0.8),"text-anchor":right?"start":"end",style:`font-size:${fs}px`},store.cities);
     t.textContent=c[0];
   });
+}
+
+/* ---- подписи стран и городов (мелко, под маршрутами; перекрывающиеся не показываем) ---- */
+const COUNTRIES=[["РОССИЯ",95,62],["КАНАДА",-105,58],["США",-100,39],["РОССИЯ",45,58],["РОССИЯ",165,66],["РОССИЯ",135,60],["США",-152,64.5],["КАНАДА",-125,55],["ГРЕНЛАНДИЯ",-41,73],["БРАЗИЛИЯ",-53,-10],["КИТАЙ",103,35],
+ ["АВСТРАЛИЯ",134,-25],["ИНДИЯ",79,22],["АРГЕНТИНА",-65,-35],["КАЗАХСТАН",67,48],["МОНГОЛИЯ",103,47],["АЛЖИР",2,28],["ЛИВИЯ",17,27],
+ ["ЕГИПЕТ",30,26.5],["МЕКСИКА",-102,24],["САУДОВСКАЯ АРАВИЯ",45,24],["ИРАН",54,32.5],["ТУРЦИЯ",35,39],["УКРАИНА",31,49],["ФРАНЦИЯ",2.5,46.5],
+ ["ИСПАНИЯ",-3.7,40],["ГЕРМАНИЯ",10,51],["ПОЛЬША",19,52],["ШВЕЦИЯ",15,63],["НОРВЕГИЯ",9,61.5],["ФИНЛЯНДИЯ",26,64],["ИСЛАНДИЯ",-19,65],
+ ["ВЕЛИКОБРИТАНИЯ",-2,53],["ИТАЛИЯ",12.5,42.8],["ЯПОНИЯ",138,36.5],["ИНДОНЕЗИЯ",115,-2],["ПАКИСТАН",69,30],["ЧАД",18.5,15.5],["НИГЕР",9,17],
+ ["МАЛИ",-2,17],["СУДАН",30,15],["ЭФИОПИЯ",39.5,8.5],["ДР КОНГО",23,-3],["АНГОЛА",18,-12],["ЮАР",24,-30],["КОЛУМБИЯ",-73,4],["ПЕРУ",-75,-9],
+ ["БОЛИВИЯ",-64.5,-17],["ВЕНЕСУЭЛА",-66,7],["НИГЕРИЯ",8,9.5],["КЕНИЯ",38,0.5],["ТАНЗАНИЯ",35,-6.5],["МАДАГАСКАР",46.8,-19.5],
+ ["НОВАЯ ЗЕЛАНДИЯ",172,-41.5],["ТАИЛАНД",101,15.5],["БЕЛАРУСЬ",28,53.5],["УЗБЕКИСТАН",64,41.5]];
+const PLACES=[["Москва",37.62,55.76],["Санкт-Петербург",30.32,59.94],["Новосибирск",82.92,55.03],["Владивосток",131.9,43.12],["Анадырь",177.51,64.73],
+ ["Нью-Йорк",-74.01,40.71],["Лондон",-0.13,51.5],["Токио",139.69,35.68],["Пекин",116.4,39.9],["Лос-Анджелес",-118.24,34.05],["Париж",2.35,48.86],
+ ["Сидней",151.21,-33.87],["Рио-де-Жанейро",-43.2,-22.9],["Каир",31.24,30.04],["Дели",77.21,28.61],["Дубай",55.27,25.2],["Якутск",129.73,62.03],
+ ["Екатеринбург",60.6,56.84],["Красноярск",92.87,56.01],["Мурманск",33.08,68.97],["Норильск",88.2,69.35],["Магадан",150.8,59.56],
+ ["Петропавловск-Камчатский",158.65,53.02],["Анкоридж",-149.9,61.22],["Ванкувер",-123.12,49.28],["Торонто",-79.38,43.65],["Мехико",-99.13,19.43],
+ ["Буэнос-Айрес",-58.38,-34.6],["Мадрид",-3.7,40.42],["Берлин",13.4,52.52],["Рим",12.5,41.9],["Стамбул",28.98,41.01],["Рейкьявик",-21.9,64.15],
+ ["Кейптаун",18.42,-33.92],["Найроби",36.82,-1.29],["Сингапур",103.82,1.35],["Гонолулу",-157.86,21.31]];
+function nearestPlace(lon,lat,maxKm){
+  let best=null, bd=Infinity;
+  for(const c of PLACES){ const d=d3.geoDistance([lon,lat],[c[1],c[2]])*R_EARTH; if(d<bd){bd=d;best=c;} }
+  return bd<=maxKm ? best : null;
+}
+function drawPlaces(store, proj, isGlobe){
+  const g=store.places; g.innerHTML="";
+  const svg=isGlobe?globeSvg:mapSvg, W=isGlobe?GS:MW, H=isGlobe?GS:MH;
+  const k=Math.max(1, W/(svg.clientWidth||W));           // на телефоне SVG уменьшен — подписи крупнее в его единицах
+  const fsC=Math.min(26,11*k), fsP=Math.min(26,11.5*k);
+  const boxes=[], hit=(b)=>boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+  const vis=(ll)=>!isGlobe || d3.geoDistance(ll,[-rot[0],-rot[1]])<Math.PI/2*0.94;
+  // место под подписи концов маршрута — занято
+  [A,B].forEach(c=>{ if(!c) return; const p=proj([c[1],c[2]]); const q=Math.min(k,1.8); if(p) boxes.push([p[0]-(30+c[0].length*10)*q,p[1]-28*q,p[0]+(30+c[0].length*10)*q,p[1]+36*q]); });
+  const endNames=new Set([A,B].filter(Boolean).map(c=>c[0]));
+  for(const [n,lon,lat] of PLACES){
+    if(endNames.has(n) || !vis([lon,lat])) continue;
+    const p=proj([lon,lat]); if(!p||p[0]<4||p[0]>W-4||p[1]<4||p[1]>H-4) continue;
+    const w=n.length*fsP*0.56; let b=[p[0]-4,p[1]-fsP*0.6,p[0]+8+w,p[1]+fsP*0.6];
+    if(b[2]>W || (isGlobe && p[0]>GS/2)) b=[p[0]-8-w,p[1]-fsP*0.6,p[0]+4,p[1]+fsP*0.6];
+    if(isGlobe){ const r=GS/2-10, far=Math.max(Math.hypot(b[0]-GS/2,p[1]-GS/2),Math.hypot(b[2]-GS/2,p[1]-GS/2)); if(far>r) continue; }
+    if(hit(b)) continue; boxes.push(b);
+    el("circle",{class:"pl-dot",cx:p[0],cy:p[1],r:Math.max(2.2,2.2*k*0.8)},g);
+    const t=el("text",{class:"pl-city",x:b[2]>p[0]+5?p[0]+6*k*0.7:p[0]-6*k*0.7,y:p[1],"text-anchor":b[2]>p[0]+5?"start":"end","dominant-baseline":"middle","font-size":fsP},g);
+    t.textContent=n;
+  }
+  const placed=new Set();
+  for(const [n,lon,lat] of COUNTRIES){
+    if(placed.has(n) || !vis([lon,lat])) continue;
+    const p=proj([lon,lat]); if(!p) continue;
+    const w=n.length*fsC*0.68, b=[p[0]-w/2,p[1]-fsC*0.6,p[0]+w/2,p[1]+fsC*0.6];
+    if(b[0]<2||b[2]>W-2||b[1]<2||b[3]>H-2||hit(b)) continue; boxes.push(b); placed.add(n);
+    const t=el("text",{class:"pl-country",x:p[0],y:p[1],"text-anchor":"middle","dominant-baseline":"middle","font-size":fsC},g);
+    t.textContent=n;
+  }
 }
 function drawMap(){
   M.grat.setAttribute("d", mp(grat)||"");
@@ -264,6 +354,7 @@ function drawMap(){
         const t=el("text",{class:"exit",x, y: top?22:pt[1]-10,"text-anchor":"middle"},M.exits); t.textContent= top?"↑ через полюс":"→ за край карты"; } }
       prev={out,q}; }
   }
+  drawPlaces(M, mercator, false);
   drawCities(M, mercator, false);
 }
 function drawGlobe(){
@@ -274,6 +365,7 @@ function drawGlobe(){
   if(land){ G.land.setAttribute("d", gp(land)||""); G.borders.setAttribute("d", gp(borders)||""); }
   G.rh.setAttribute("d", rhC.length? (gp(L(rhC))||"") : "");
   G.gc.setAttribute("d", gcC.length? (gp(L(gcC))||"") : "");
+  drawPlaces(G, ortho, true);
   drawCities(G, ortho, true);
   drawPlanes();
 }
@@ -301,8 +393,9 @@ mapSvg.addEventListener("click",e=>{
   const x=(e.clientX-r.left)*MW/r.width, y=(e.clientY-r.top)*MH/r.height;
   const ll=mercator.invert([x,y]); if(!ll) return;
   let lon=((ll[0]+540)%360)-180, lat=Math.max(-75,Math.min(80,ll[1]));
-  if(!pickA){ pickA=["Старт",lon,lat]; A=pickA; B=null; document.getElementById("pickMsg").textContent="Теперь — точку финиша"; drawMap(); drawGlobe(); }
-  else { const b=["Финиш",lon,lat]; document.body.classList.remove("picking"); setRoute(pickA,b); }
+  const np=nearestPlace(lon,lat,350);
+  if(!pickA){ pickA=[np?np[0]:"Старт",lon,lat]; A=pickA; B=null; document.getElementById("pickMsg").textContent="Теперь — точку финиша"; drawMap(); drawGlobe(); }
+  else { const b=[np?np[0]:"Финиш",lon,lat]; document.body.classList.remove("picking"); setRoute(pickA,b); }
 });
 
 /* ---- гонка самолётов ---- */
@@ -337,7 +430,7 @@ document.getElementById("go").onclick=()=>{
     out.textContent = race.fg>=1 && race.fr<1 ? `Бирюзовый уже прилетел за ${hm(dg/SPEED)}! Серый ещё в пути…` : `В пути: ${hm(h)}`;
     drawMap(); drawGlobe();
     if(race.fr<1) race.id=requestAnimationFrame(tick);
-    else out.textContent = dr-dg>30 ? `Бирюзовый: ${hm(dg/SPEED)}, серый: ${hm(dr/SPEED)} — по дуге быстрее на ${hm((dr-dg)/SPEED)}` : "Маршруты почти одинаковые — прилетели вместе";
+    else out.textContent = dr-dg>30 ? `По дуге быстрее на ${hm((dr-dg)/SPEED)}: ${hm(dg/SPEED)} против ${hm(dr/SPEED)}` : "Маршруты почти одинаковые — прилетели вместе";
   };
   race={fg:0,fr:0,id:requestAnimationFrame(tick)};
 };
@@ -354,7 +447,7 @@ showT();
 build(mapSvg,M,false); build(globeSvg,G,true);
 { // ссылка на свой маршрут: ?a=lon,lat&b=lon,lat
   const q=new URLSearchParams(location.search), pa=(q.get("a")||"").split(",").map(Number), pb=(q.get("b")||"").split(",").map(Number);
-  if(pa.length===2&&pb.length===2&&[...pa,...pb].every(isFinite)){ A=["Старт",pa[0],pa[1]]; B=["Финиш",pb[0],pb[1]]; mark(own); }
+  if(pa.length===2&&pb.length===2&&[...pa,...pb].every(isFinite)){ const na=nearestPlace(pa[0],pa[1],350), nb=nearestPlace(pb[0],pb[1],350); A=[na?na[0]:"Старт",pa[0],pa[1]]; B=[nb?nb[0]:"Финиш",pb[0],pb[1]]; mark(own); }
 }
 setRoute(A,B);
 Promise.all([fetch("data/land-110m.json").then(r=>r.json()), fetch("data/countries-110m.json").then(r=>r.json())]).then(([l,c])=>{
