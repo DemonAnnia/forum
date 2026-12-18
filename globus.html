@@ -156,6 +156,9 @@ body.tab-geom .gl-race{display:none}
 .g3-cmp-i b:first-of-type{font-size:1.05em}
 .g3-cmp-i.g3-blue>b{color:var(--g3-blue)}.g3-cmp-i.g3-teal>b{color:var(--g3-teal)}.g3-cmp-i.g3-orange>b{color:var(--g3-orange)}
 @media (max-width:520px){.g3-cmp-i{font-size:.82em}.g3-cmp-i img,.g3-cmp-i svg{height:80px}}
+.g3-why h2{margin:0 0 8px}.g3-why-svg{display:block;width:100%;max-width:620px;margin:0 auto 6px;height:auto}
+.g3-wa{font-weight:900;font-size:15px;paint-order:stroke;stroke:var(--card);stroke-width:4px}.g3-wt{font-weight:800;font-size:15px}
+.g3-why-list{margin:6px 0 0;padding-left:1.25em;line-height:1.5}.g3-why-list li{margin:0 0 6px}
 .g3-walk{display:flex;justify-content:center;margin:2px 0 6px}.g3-walk .btn{min-height:44px;padding:0 18px}
 .g3-tile{fill:var(--g3-orange);opacity:.13}
 .g3-tileln{fill:none;stroke:var(--g3-orange);stroke-opacity:.35;stroke-width:.8}
@@ -252,7 +255,7 @@ body.tab-geom .gl-race{display:none}
       <div class="card compact g3 g3-teal">
         <div class="g3-head"><span class="g3-tag">Сфера</span><small>Бернхард Риман, 1854</small><button class="g3-reset" type="button" data-g3reset="sphere" aria-label="Вернуть как было">⟲</button></div>
         <div class="g3-fig"><img src="img/fig-sphere.webp" alt="" width="240" height="160"><p>Как мяч или Земля. Это объёмный шар.</p></div>
-        <p class="g3-lead">Покрути шар и потяни вершины:</p>
+        <p class="g3-lead">Покрути шар и потяни вершины. Пунктир — треугольник с прямыми сторонами:</p>
         <svg id="g3Sphere" class="g3-svg" role="img" aria-label="Треугольник на шаре"></svg>
         <div class="g3-out" id="g3SphereOut"><div class="g3-sum">Сумма углов: <b>—</b></div><div class="g3-extra"></div></div>
         
@@ -262,8 +265,18 @@ body.tab-geom .gl-race{display:none}
         <p class="g3-lead">Поверхность изгибается в одну сторону вверх, в другую — вниз, как чипсина Pringles. Крути седло пальцем за пустое место, тяни вершины. Стороны — кратчайшие пути по поверхности, как натянутая нитка.</p>
         <canvas id="g3Hyper" class="g3-svg" role="img" aria-label="Треугольник на седле"></canvas>
         <div class="g3-out" id="g3HyperOut"><div class="g3-sum">Сумма углов: <b>—</b></div><div class="g3-extra"></div></div>
-        <div class="g3-tip">Так устроена геометрия Лобачевского: в ней сумма углов треугольника всегда меньше 180°.</div>
+        <div class="g3-tip">Почему так — смотри ниже. Так устроена геометрия Лобачевского: в ней сумма углов треугольника всегда меньше 180°.</div>
       </div>
+    </div>
+    <div class="card g3-why">
+      <h2>Почему так получается?</h2>
+      <svg viewBox="-12 0 504 196" class="g3-why-svg" role="img" aria-label="Стороны треугольника на плоскости, шаре и седле"><path d="M80.0,44.0 Q102.5,83.0 125.0,122.0 Q80.0,122.0 35.0,122.0 Q57.5,83.0 80.0,44.0Z" fill="var(--g3-blue-soft)" stroke="var(--g3-blue)" stroke-width="3.5" stroke-linejoin="round"/><circle cx="80.0" cy="44.0" r="4.5" fill="var(--g3-blue)"/><text x="80.0" y="32.0" text-anchor="middle" class="g3-wa" fill="var(--g3-blue)">60°</text><circle cx="125.0" cy="122.0" r="4.5" fill="var(--g3-blue)"/><text x="142.4" y="134.0" text-anchor="middle" class="g3-wa" fill="var(--g3-blue)">60°</text><circle cx="35.0" cy="122.0" r="4.5" fill="var(--g3-blue)"/><text x="17.6" y="134.0" text-anchor="middle" class="g3-wa" fill="var(--g3-blue)">60°</text><text x="80" y="182" text-anchor="middle" class="g3-wt" fill="var(--g3-blue)">60+60+60 = 180°</text><path d="M240.0,44.0 Q281.4,72.1 285.0,122.0 Q240.0,143.8 195.0,122.0 Q198.6,72.1 240.0,44.0Z" fill="var(--g3-teal-soft)" stroke="var(--g3-teal)" stroke-width="3.5" stroke-linejoin="round"/><path d="M240.0,44.0 L285.0,122.0 L195.0,122.0Z" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="5 5" opacity=".7"/><circle cx="240.0" cy="44.0" r="4.5" fill="var(--g3-teal)"/><text x="240.0" y="32.0" text-anchor="middle" class="g3-wa" fill="var(--g3-teal)">90°</text><circle cx="285.0" cy="122.0" r="4.5" fill="var(--g3-teal)"/><text x="302.4" y="134.0" text-anchor="middle" class="g3-wa" fill="var(--g3-teal)">90°</text><circle cx="195.0" cy="122.0" r="4.5" fill="var(--g3-teal)"/><text x="177.6" y="134.0" text-anchor="middle" class="g3-wa" fill="var(--g3-teal)">90°</text><text x="240" y="182" text-anchor="middle" class="g3-wt" fill="var(--g3-teal)">больше 180°</text><path d="M400.0,44.0 Q403.6,93.9 445.0,122.0 Q400.0,100.2 355.0,122.0 Q396.4,93.9 400.0,44.0Z" fill="var(--g3-orange-soft)" stroke="var(--g3-orange)" stroke-width="3.5" stroke-linejoin="round"/><path d="M400.0,44.0 L445.0,122.0 L355.0,122.0Z" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="5 5" opacity=".7"/><circle cx="400.0" cy="44.0" r="4.5" fill="var(--g3-orange)"/><text x="400.0" y="32.0" text-anchor="middle" class="g3-wa" fill="var(--g3-orange)">45°</text><circle cx="445.0" cy="122.0" r="4.5" fill="var(--g3-orange)"/><text x="462.4" y="134.0" text-anchor="middle" class="g3-wa" fill="var(--g3-orange)">45°</text><circle cx="355.0" cy="122.0" r="4.5" fill="var(--g3-orange)"/><text x="337.6" y="134.0" text-anchor="middle" class="g3-wa" fill="var(--g3-orange)">45°</text><text x="400" y="182" text-anchor="middle" class="g3-wt" fill="var(--g3-orange)">меньше 180°</text></svg>
+      <ol class="g3-why-list">
+        <li><b>На плоскости</b> кратчайший путь — прямая. Стороны прямые, углы складываются ровно в 180°.</li>
+        <li><b>На шаре</b> поверхность выпуклая, и кратчайшие пути <b>выгибаются наружу</b> (сравни с пунктиром). Стороны в каждом углу расходятся шире — углы толще, сумма <b>больше 180°</b>.</li>
+        <li><b>На седле</b> поверхность прогибается, и кратчайшие пути <b>прогибаются внутрь</b>. Углы становятся острее — сумма <b>меньше 180°</b>.</li>
+        <li><b>Маленький треугольник</b> почти не чувствует изгиба, поэтому у него почти 180°. Поэтому и Земля под ногами кажется плоской. Растяни треугольник побольше — и разница вырастет.</li>
+      </ol>
     </div>
     <div class="card">
       <h2>Что общего с самолётами?</h2>
@@ -283,7 +296,7 @@ body.tab-geom .gl-race{display:none}
 <script src="js/vendor/d3-array.min.js"></script>
 <script src="js/vendor/d3-geo.min.js"></script>
 <script src="js/vendor/topojson-client.min.js"></script>
-<script src="js/geom.js?v=5"></script>
+<script src="js/geom.js?v=7"></script>
 <script>
 (() => {
 const R_EARTH = 6371, SPEED = 850;

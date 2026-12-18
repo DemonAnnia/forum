@@ -81,7 +81,7 @@ function sphere() {
     const ang = U.map((a, i) => Math.acos(Math.max(-1, Math.min(1, dot(tang(a, U[(i + 1) % 3]), tang(a, U[(i + 2) % 3]))))) * deg);
     const center = [-rot[0], -rot[1]], vis = V.map(v => d3.geoDistance(v, center) < Math.PI / 2);
     const P = V.map(v => proj(v));
-    if (vis.every(Boolean)) angleLabels(g, P, ang, col);
+    if (vis.every(Boolean)) { el("path", { d: "M" + P.map(p => p.join(",")).join("L") + "Z", class: "g3-ghost", fill: "none" }, g); angleLabels(g, P, ang, col); }
     P.forEach((p, i) => { if (vis[i]) el("circle", { cx: p[0], cy: p[1], r: 9, class: "g3-v", fill: col }, g); });
     const s = ang.reduce((a, b) => a + b, 0), ex = s - 180;
     const area = ex / deg * 6371 * 6371 / 1e6;   // если шар — Земля, площадь треугольника в млн км²
