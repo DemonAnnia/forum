@@ -422,3 +422,23 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 
 /* формулы KaTeX в задачах */
 .task-q .katex,.hint .katex{font-size:1.06em}
+
+/* ---------- v41: карта архипелага — всё на один экран ---------- */
+.layout.hub .hello{margin:0 0 12px}
+.layout.hub .hello h1{font-size:clamp(1.3em,2.6vw,1.75em);margin:0 0 .1em}
+.layout.hub .hello p{margin:0}
+@media (min-width:980px){
+  /* слева карта во всю высоту экрана, справа приветствие и острова */
+  .layout.hub{grid-template-columns:auto minmax(300px,400px);justify-content:center;grid-template-areas:"map hello" "map list";grid-template-rows:auto 1fr;align-items:start}
+  .layout.hub .map{grid-area:map;position:static;justify-self:start}
+  .layout.hub .hello{grid-area:hello;margin:2px 0 0}
+  .layout.hub .isl-list{grid-area:list;margin:0}
+  /* ширина = меньшее из «сколько есть места рядом со списком» и «сколько позволяет высота экрана» (1152:928) */
+  .layout.hub .map svg{max-height:none;height:auto;aspect-ratio:1152/928;
+    width:min(calc(min(100vw, 1640px) - 2*clamp(10px,2.5vw,28px) - 400px - 18px - 14px), calc((100vh - 150px) * 1.2414));
+    width:min(calc(min(100vw, 1640px) - 2*clamp(10px,2.5vw,28px) - 400px - 18px - 14px), calc((100dvh - 150px) * 1.2414))}
+  .layout.hub .isl{min-height:60px;padding:10px 14px}
+}
+
+@media (min-width:980px){ body[data-screen="hub"] .wrap{max-width:1640px} }
+.hint .katex-display,.task-q .katex-display{margin:.35em 0}

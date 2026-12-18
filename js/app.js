@@ -192,9 +192,9 @@ function renderHub(){
   const done = BLOCKS.filter(b=>blockDone(b.key)).length;
   const left = 3-done;
   app.innerHTML = `
-    <section class="card compact"><h1>Привет, ${esc(S.name)}!</h1>
-    <p class="muted">${done===0 ? "Выбирай любой остров — порядок не важен." : `Осталось ${left} ${left===1?"остров":"острова"} до штампа. Так держать!`}</p></section>
-    <div class="layout">
+    <div class="layout hub">
+      <div class="hello"><h1>Привет, ${esc(S.name)}!</h1>
+        <p class="muted">${done===0 ? "Выбирай любой остров — порядок не важен." : `Осталось ${left} ${left===1?"остров":"острова"} до штампа. Так держать!`}</p></div>
       <div class="map pic" id="map"></div>
       <div class="isl-list">${BLOCKS.map(b=>{
         const st=S.blocks[b.key], d=blockDone(b.key);
@@ -282,7 +282,7 @@ function renderBlock(bk){
 /* формулы в задачах записаны в LaTeX: $...$ → KaTeX (если библиотека не загрузилась, остаётся текст) */
 function renderMath(node){
   if (!node || typeof renderMathInElement!=="function") return;
-  try{ renderMathInElement(node,{delimiters:[{left:"$",right:"$",display:false}],throwOnError:false,strict:false}); }catch(e){}
+  try{ renderMathInElement(node,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false,strict:false}); }catch(e){}
 }
 
 function renderTask(bk, st, idx, b){
