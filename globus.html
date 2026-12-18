@@ -104,13 +104,12 @@ body.picking #map{cursor:crosshair}
 <body>
 <div class="wrap">
   <header>
-    <a class="icon-btn" href="./" aria-label="К квесту" style="display:flex;align-items:center;text-decoration:none">←</a>
+    <button class="icon-btn burger" id="menuBtn" aria-label="Меню" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
     <div class="brand">
       <div class="chip"><img src="img/logo-imi.webp" alt="Логотип ИМИ"></div>
       <div class="chip"><img src="img/logo-mpgu.webp" alt="Логотип МПГУ"></div>
       <div class="brand-text">Карта и глобус<small>Институт математики и информатики МПГУ</small></div>
     </div>
-    <div class="hdr-right"><button class="icon-btn" id="theme" type="button" aria-label="Сменить тему">☾</button></div>
   </header>
 
   <div class="card gl-hero">
@@ -153,6 +152,12 @@ body.picking #map{cursor:crosshair}
   </div>
 </div>
 
+<div class="scrim hidden" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Меню" aria-hidden="true" inert>
+  <div class="drawer-head"><button class="icon-btn" id="menuClose" aria-label="Закрыть меню">✕</button></div>
+  <div id="drawerBody"></div>
+</aside>
+<script src="js/config.js?v=41"></script>
 <script src="js/vendor/d3-array.min.js"></script>
 <script src="js/vendor/d3-geo.min.js"></script>
 <script src="js/vendor/topojson-client.min.js"></script>
@@ -509,12 +514,26 @@ document.getElementById("go").onclick=()=>{
 };
 
 /* ---- тема ---- */
-const themeBtn=document.getElementById("theme");
+/* ---- меню и тема — как в квесте ---- */
+const drawer=document.getElementById("drawer"), scrim=document.getElementById("scrim"), menuBtn=document.getElementById("menuBtn");
 const curT=()=>document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
-const showT=()=>{ themeBtn.textContent = curT()==="dark" ? "☀︎" : "☾"; };
-themeBtn.onclick=()=>{ const nx=curT()==="dark"?"light":"dark"; document.documentElement.dataset.theme=nx;
-  try{localStorage.setItem("imi_quest_theme",nx)}catch(e){} showT(); };
-showT();
+const escH=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderDrawer(){
+  const dark=curT()==="dark", links=(typeof CONFIG!=="undefined"&&CONFIG.links)||[];
+  document.getElementById("drawerBody").innerHTML=`
+    <div class="dr-sec"><h3>ИМИ МПГУ</h3>
+      <div class="dr-links">${links.map((l,k)=>`<a class="dr-link${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener">${l.img?`<img class="ava" src="${l.img}" alt="" width="28" height="28" loading="lazy">`:""}<b>${escH(l.title)}</b><small>${l.sub==="Telegram"?"TG":"VK"}</small></a>`).join("")}</div></div>
+    <div class="dr-sec dr-row"><button class="dr-mini" id="drTheme">${dark?"☀️ Светлая":"🌙 Тёмная"}</button></div>`;
+  document.getElementById("drTheme").onclick=()=>{ const nx=curT()==="dark"?"light":"dark"; document.documentElement.dataset.theme=nx;
+    try{localStorage.setItem("imi_quest_theme",nx)}catch(e){} renderDrawer(); draw(); };
+}
+function openMenu(){ renderDrawer(); drawer.classList.add("open"); drawer.removeAttribute("inert"); drawer.setAttribute("aria-hidden","false");
+  scrim.classList.remove("hidden"); requestAnimationFrame(()=>scrim.classList.add("show")); menuBtn.setAttribute("aria-expanded","true"); document.getElementById("menuClose").focus(); }
+function closeMenu(){ if(!drawer.classList.contains("open")) return; drawer.classList.remove("open"); drawer.setAttribute("inert",""); drawer.setAttribute("aria-hidden","true");
+  scrim.classList.remove("show"); setTimeout(()=>scrim.classList.add("hidden"),250); menuBtn.setAttribute("aria-expanded","false"); }
+menuBtn.onclick=openMenu; scrim.onclick=closeMenu;
+document.getElementById("menuClose").onclick=()=>{ closeMenu(); menuBtn.focus(); };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMenu(); });
 
 /* ---- старт ---- */
 build(mapSvg,M,false); build(globeSvg,G,true);
