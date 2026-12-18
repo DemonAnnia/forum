@@ -99,6 +99,13 @@ body.picking #map{cursor:crosshair}
 #map.zoomed{touch-action:none}
 #globe{cursor:grab}
 @media (max-width:860px){ .zoom button{width:36px;height:36px} }
+.gl-why{text-align:center;margin:-4px 0 8px}
+.dr-item.on{background:var(--accent-soft)}
+.dr-item>span:nth-child(2){flex:1;min-width:0}
+.dr-item b{display:block;line-height:1.25}
+.gl-sm{display:block;margin-left:0!important;color:var(--muted);font-size:.8em}
+.gl-ic{font-family:inherit;font-size:.9em}
+.gl-whytxt p{margin:.3em 0 .6em;font-size:.92em;line-height:1.45}
 </style>
 </head>
 <body>
@@ -144,12 +151,7 @@ body.picking #map{cursor:crosshair}
     <div class="card compact"><i class="sw rh"></i><div><b id="dRh">—</b><span id="dRhNote">серая: прямая на плоской карте</span></div></div>
   </div>
 
-  <div class="card">
-    <h2>Почему так?</h2>
-    <p>Земля — шар, а карта — плоская. Чтобы развернуть шар на лист, карту приходится растягивать, и сильнее всего — на севере и юге. Поэтому Гренландия на карте размером почти с Африку, хотя на самом деле она в 14 раз меньше.</p>
-    <p>Посмотри на глобус: там <b>бирюзовая линия идёт прямо</b>, а серая делает крюк к югу. На шаре «прямая» — это дуга большого круга, как экватор. Плоская карта её изгибает — вот и получается «дуга».</p>
-    <p class="muted small">Сумма углов треугольника на шаре тоже больше 180° — это та же геометрия. Подробнее — на станции ИМиИ.</p>
-  </div>
+  <div class="gl-why"><button class="linkbtn" id="whyBtn" type="button">Почему так получается? ›</button></div>
 </div>
 
 <div class="scrim hidden" id="scrim"></div>
@@ -518,20 +520,44 @@ document.getElementById("go").onclick=()=>{
 const drawer=document.getElementById("drawer"), scrim=document.getElementById("scrim"), menuBtn=document.getElementById("menuBtn");
 const curT=()=>document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 const escH=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function renderDrawer(){
+const WHY=`<p>Земля — шар, а карта — плоская. Чтобы развернуть шар на лист, карту приходится растягивать, и сильнее всего — на севере и юге. Поэтому Гренландия на карте размером почти с Африку, хотя на самом деле она в 14 раз меньше.</p>
+  <p>Посмотри на глобус: там <b>бирюзовая линия идёт прямо</b>, а серая делает крюк к югу. На шаре «прямая» — это дуга большого круга, как экватор. Плоская карта её изгибает — вот и получается «дуга».</p>
+  <div class="dr-tip">🔺 Сумма углов треугольника на шаре тоже больше 180° — это та же геометрия.</div>`;
+function renderDrawer(open){
   const dark=curT()==="dark", links=(typeof CONFIG!=="undefined"&&CONFIG.links)||[];
+  const cur=A&&B ? A[0]+"→"+B[0] : "";
+  const routes=ROUTES.map(([a,b],k)=>{ const ca=CITIES[a], cb=CITIES[b]; let cbb=cb; let bl=cb[1]; while(bl-ca[1]>180) bl-=360; while(bl-ca[1]<-180) bl+=360; cbb=[cb[0],bl,cb[2]];
+    const diff=rhDist(ca,cbb)-gcDist(ca,cbb), on=cur===ca[0]+"→"+cb[0];
+    return `<button class="dr-item${on?" on":""}" data-r="${k}"><span class="dr-ic gl-ic">✈</span><span><b>${ca[0]} → ${cb[0]}</b><small class="gl-sm">дуга короче на ${km(diff)}</small></span>${on?"<small>сейчас</small>":""}</button>`; }).join("");
   document.getElementById("drawerBody").innerHTML=`
+    <details class="dr-sec dr-det" id="drHow"${open==="how"?" open":""}><summary><h3>Как это работает</h3></summary>
+      <ol class="dr-how">
+        <li><span class="n">1</span><div><b>Выбери маршрут</b><small>или поставь две свои точки на карте</small></div></li>
+        <li><span class="n">2</span><div><b>Сравни две линии</b><small>серая — прямая на карте, бирюзовая — кратчайший путь по шару</small></div></li>
+        <li><span class="n">3</span><div><b>Покрути глобус</b><small>на шаре прямая — бирюзовая, а серая делает крюк</small></div></li>
+        <li><span class="n">4</span><div><b>Запусти самолёты</b><small>оба летят 850 км/ч — кто прилетит первым?</small></div></li>
+      </ol>
+      <div class="dr-tip">🔍 Приблизить — кнопки + −, два пальца или Ctrl + колесо</div>
+    </details>
+    <div class="dr-sec"><h3>Маршруты</h3>${routes}
+      <button class="dr-item" data-r="own"><span class="dr-ic gl-ic">✎</span><span><b>Свой маршрут</b><small class="gl-sm">отметь старт и финиш на карте</small></span></button></div>
+    <details class="dr-sec dr-det" id="drWhy"${open==="why"?" open":""}><summary><h3>Почему так?</h3></summary><div class="gl-whytxt">${WHY}</div></details>
     <div class="dr-sec"><h3>ИМИ МПГУ</h3>
       <div class="dr-links">${links.map((l,k)=>`<a class="dr-link${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener">${l.img?`<img class="ava" src="${l.img}" alt="" width="28" height="28" loading="lazy">`:""}<b>${escH(l.title)}</b><small>${l.sub==="Telegram"?"TG":"VK"}</small></a>`).join("")}</div></div>
     <div class="dr-sec dr-row"><button class="dr-mini" id="drTheme">${dark?"☀️ Светлая":"🌙 Тёмная"}</button></div>`;
   document.getElementById("drTheme").onclick=()=>{ const nx=curT()==="dark"?"light":"dark"; document.documentElement.dataset.theme=nx;
     try{localStorage.setItem("imi_quest_theme",nx)}catch(e){} renderDrawer(); draw(); };
+  document.querySelectorAll("#drawerBody [data-r]").forEach(x=>x.onclick=()=>{ closeMenu();
+    const btns=[...routesEl.querySelectorAll("button")]; const r=x.dataset.r;
+    const bt = r==="own" ? btns[btns.length-1] : btns[+r]; bt.click();
+    bt.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+    if(r!=="own") document.getElementById("map").closest(".card").scrollIntoView({behavior:"smooth",block:"start"}); });
 }
-function openMenu(){ renderDrawer(); drawer.classList.add("open"); drawer.removeAttribute("inert"); drawer.setAttribute("aria-hidden","false");
+function openMenu(open){ renderDrawer(open); drawer.classList.add("open"); drawer.removeAttribute("inert"); drawer.setAttribute("aria-hidden","false");
   scrim.classList.remove("hidden"); requestAnimationFrame(()=>scrim.classList.add("show")); menuBtn.setAttribute("aria-expanded","true"); document.getElementById("menuClose").focus(); }
 function closeMenu(){ if(!drawer.classList.contains("open")) return; drawer.classList.remove("open"); drawer.setAttribute("inert",""); drawer.setAttribute("aria-hidden","true");
   scrim.classList.remove("show"); setTimeout(()=>scrim.classList.add("hidden"),250); menuBtn.setAttribute("aria-expanded","false"); }
-menuBtn.onclick=openMenu; scrim.onclick=closeMenu;
+menuBtn.onclick=()=>{ let first=false; try{ first=!localStorage.getItem("imi_globus_menu"); localStorage.setItem("imi_globus_menu","1"); }catch(e){} openMenu(first?"how":undefined); }; document.getElementById("whyBtn").onclick=()=>openMenu("why"); scrim.onclick=closeMenu;
 document.getElementById("menuClose").onclick=()=>{ closeMenu(); menuBtn.focus(); };
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMenu(); });
 
