@@ -291,6 +291,10 @@ function renderTask(bk, st, idx, b){
   document.getElementById("taskArea").innerHTML = `
   <section class="card task" id="taskCard">
     <div class="task-head"><span class="tag ${st.path}">${PATHS[st.path].label}</span><span class="tdots">${dots}</span></div>
+    ${/Быки и коровы/.test(t.q) ? `<div class="rules"><b>Как играть в «Быки и коровы»</b>
+      <div class="rules-row"><span class="rb bull">🐂 бык</span><span>цифра есть в числе и стоит <b>на своём месте</b></span></div>
+      <div class="rules-row"><span class="rb cow">🐄 корова</span><span>цифра есть в числе, но <b>на другом месте</b></span></div>
+      <div class="rules-ex">Загадано <code>482</code>, ход <code>418</code> → 1 бык (4) и 1 корова (8)</div></div>` : ""}
     <div class="task-q">${t.q}</div>
     <div class="answer-row">
       <input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"

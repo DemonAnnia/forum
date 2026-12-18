@@ -442,3 +442,12 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 
 @media (min-width:980px){ body[data-screen="hub"] .wrap{max-width:1640px} }
 .hint .katex-display,.task-q .katex-display{margin:.35em 0}
+
+/* правила «Быков и коров» прямо в задаче */
+.rules{background:var(--accent-soft);border-radius:14px;padding:10px 12px;margin:4px 0 12px;font-size:.92em;line-height:1.4}
+.rules>b{display:block;margin-bottom:6px;color:var(--navy)}
+.rules-row{display:flex;gap:8px;align-items:baseline;margin:4px 0}
+.rb{flex:none;min-width:5.6em;text-align:center;font-weight:800;border-radius:99px;padding:1px 9px;font-size:.9em;white-space:nowrap}
+.rb.bull{background:#2b619a;color:#fff}.rb.cow{background:#1f9e97;color:#fff}
+.rules-ex{margin-top:6px;color:var(--muted)}
+.rules code{font-family:inherit;font-weight:800;color:var(--text);letter-spacing:.05em}
