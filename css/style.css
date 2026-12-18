@@ -457,3 +457,7 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 .bc th{background:var(--accent-soft);color:var(--navy);font-size:.82em;font-weight:800;padding:6px 12px;text-align:center}
 .bc td{padding:5px 12px;text-align:center;border-top:1px solid var(--border);font-variant-numeric:tabular-nums}
 .bc td:first-child{font-weight:800;letter-spacing:.12em;font-size:1.08em}
+
+/* вопрос задачи — отдельной строкой, списки и коды в условии */
+.task-q .ask{display:block;margin-top:.6em;font-weight:700}
+.task-q b.code{display:inline-block;margin:.35em 0 .1em;padding:.15em .6em;border-radius:10px;background:var(--accent-soft);font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.06em;font-size:1.05em}

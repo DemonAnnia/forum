@@ -285,6 +285,13 @@ function renderMath(node){
   try{ renderMathInElement(node,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false,strict:false}); }catch(e){}
 }
 
+/* длинное условие: вопрос — отдельной строкой */
+function fmtQ(q){
+  if (q.replace(/<[^>]+>/g,"").length < 80) return q;
+  const m = q.match(/^([\s\S]*[.!»)>])\s+((?=[А-ЯЁA-Z«])(?:[^.!?<>]|<[^>]+>)*\?(?:\s*\([^)]*\))?)\s*$/);
+  if (!m || m[1].replace(/<[^>]+>/g,"").length < 25) return q;
+  return `${m[1]}<span class="ask">${m[2]}</span>`;
+}
 /* «Быки и коровы»: ходы из условия — табличкой, по строке на ход */
 function bcTable(q){
   const re=/(\d{3,4})\s*→\s*(\d+)\s*бык[а-яё]*,\s*(\d+)\s*коров[а-яё]*/g, mv=[...q.matchAll(re)];
@@ -302,7 +309,7 @@ function renderTask(bk, st, idx, b){
       <div class="rules-row"><span class="rb bull">🐂 бык</span><span>цифра есть в числе и стоит <b>на своём месте</b></span></div>
       <div class="rules-row"><span class="rb cow">🐄 корова</span><span>цифра есть в числе, но <b>на другом месте</b></span></div>
       <div class="rules-ex">Загадано <code>482</code>, ход <code>418</code> → 1 бык (4) и 1 корова (8)</div></div>` : ""}
-    <div class="task-q">${bcTable(t.q)}</div>
+    <div class="task-q">${fmtQ(bcTable(t.q))}</div>
     <div class="answer-row">
       <input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
         inputmode="${t.n?"decimal":"text"}" placeholder="${t.n?"Ответ — число":"Ответ — одно слово"}" aria-label="Ответ">
