@@ -472,3 +472,12 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 .st-tx small{margin:0!important;color:var(--muted);font-size:.8em}
 .dr-item.st-nav em{margin-left:auto;font-style:normal;font-size:.78em;color:var(--muted)}
 .dr-item.st-nav.cur{background:var(--accent-soft)}
+
+/* финал квеста: переход к интерактивам станции */
+.fin-more{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text);border:2px solid var(--teal)}
+.fin-more:hover{background:var(--accent-soft)}
+.fin-more .fm-ic{flex:none;width:46px;height:46px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center}
+.fin-more .fm-ic svg{width:24px;height:24px}
+.fin-more b{display:block;font-size:1.1em}
+.fin-more small{color:var(--muted)}
+.fin-more .fm-go{margin-left:auto;font-size:1.4em;color:var(--teal);font-weight:800}

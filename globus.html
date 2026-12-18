@@ -18,7 +18,7 @@
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo-imi.webp">
-<link rel="stylesheet" href="css/style.css?v=47">
+<link rel="stylesheet" href="css/style.css?v=48">
 <script>
 try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}
 </script>
@@ -100,6 +100,12 @@ body.picking #map{cursor:crosshair}
 #globe{cursor:grab}
 @media (max-width:860px){ .zoom button{width:36px;height:36px} }
 .gl-whycard h2{margin:0 0 8px}
+.gl-more h2{margin:0 0 10px}
+.gl-more-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.gl-more-row{grid-template-columns:minmax(0,1fr)}}
+.gl-mt{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;text-decoration:none;color:var(--text);background:var(--card);transition:background .15s}
+.gl-mt:hover,.gl-mt:focus-visible{background:var(--accent-soft);outline:none}
+.gl-mt .st-ic{width:38px;height:38px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff}
 .gl-whylist{margin:0;padding-left:1.3em;line-height:1.5}.gl-whylist li{margin:0 0 8px}
 .gl-whygo{display:block;padding:6px 0 0;font-size:.95em;color:var(--teal);text-align:left}
 .dr-item.on{background:var(--accent-soft)}
@@ -285,6 +291,15 @@ body.tab-geom .gl-race{display:none}
     </div>
   </section>
 
+  <div class="card gl-more">
+    <h2>Ещё на станции ИМИ</h2>
+    <div class="gl-more-row">
+      <a class="gl-mt st-other" href="#" data-other-tab><span class="st-ic st-geom" id="moreIc"></span><span class="st-tx"><b id="moreT">Три геометрии</b><small id="moreS">плоскость, шар, седло</small></span></a>
+      <a class="gl-mt" href="bulls.html"><span class="st-ic st-bulls"></span><span class="st-tx"><b>Быки и коровы</b><small>угадай число, как на нашей плате</small></span></a>
+      <a class="gl-mt" href="station.html"><span class="st-ic st-station"></span><span class="st-tx"><b>Все интерактивы</b><small>станция ИМИ</small></span></a>
+    </div>
+  </div>
+
 </div>
 
 <div class="scrim hidden" id="scrim"></div>
@@ -292,8 +307,8 @@ body.tab-geom .gl-race{display:none}
   <div class="drawer-head"><button class="icon-btn" id="menuClose" aria-label="Закрыть меню">✕</button></div>
   <div id="drawerBody"></div>
 </aside>
-<script src="js/config.js?v=47"></script>
-<script src="js/station.js?v=47"></script>
+<script src="js/config.js?v=48"></script>
+<script src="js/station.js?v=48"></script>
 <script src="data/cities.js?v=2"></script>
 <script src="js/vendor/d3-array.min.js"></script>
 <script src="js/vendor/d3-geo.min.js"></script>
@@ -742,12 +757,17 @@ menuBtn.onclick=()=>{ let first=false; try{ first=!localStorage.getItem("imi_glo
 document.getElementById("menuClose").onclick=()=>{ closeMenu(); menuBtn.focus(); };
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMenu(); });
 
+/* ---- «Ещё на станции» ---- */
+document.querySelectorAll(".gl-more .st-ic").forEach(e=>{ const k=[...e.classList].find(c=>c.startsWith("st-")&&c!=="st-ic").slice(3); e.innerHTML=STATION_IC[k]||""; });
+function moreUpdate(geomOn){ const ic=document.getElementById("moreIc"); ic.className="st-ic "+(geomOn?"st-map":"st-geom"); ic.innerHTML=STATION_IC[geomOn?"map":"geom"];
+  document.getElementById("moreT").textContent=geomOn?"Карта и глобус":"Три геометрии"; document.getElementById("moreS").textContent=geomOn?"как летают самолёты":"плоскость, шар, седло"; }
+document.querySelector("[data-other-tab]").onclick=e=>{ e.preventDefault(); showTab(document.body.classList.contains("tab-geom")?"map":"geom"); window.scrollTo({top:0,behavior:"smooth"}); };
 /* ---- вкладки ---- */
 function showTab(t){
   const geomOn=t==="geom";
   document.getElementById("tabMap").hidden=geomOn; document.getElementById("tabGeom").hidden=!geomOn;
   document.body.classList.toggle("tab-geom",geomOn);
-  document.querySelector(".gl-tabs").classList.toggle("geom",geomOn); document.querySelectorAll(".gl-tabs button").forEach(b=>{ const on=b.dataset.tab===t; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); });
+  document.querySelector(".gl-tabs").classList.toggle("geom",geomOn); if(typeof moreUpdate==="function") moreUpdate(geomOn); document.querySelectorAll(".gl-tabs button").forEach(b=>{ const on=b.dataset.tab===t; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); });
   if(geomOn && window.initGeom) initGeom(); else draw();
   try{ history.replaceState(null,"",location.pathname+location.search+(geomOn?"#geom":"")); }catch(e){}
 }

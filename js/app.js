@@ -420,6 +420,7 @@ function renderFinal(){
     </div>
   </section>
   ${Rank.on()?`<section class="card rank-card hidden" id="rankCard"></section>`:""}
+  <a class="card fin-more" href="station.html"><span class="fm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span><span><b>Ещё на станции ИМИ</b><small>карта и глобус · три геометрии · «Быки и коровы»</small></span><span class="fm-go" aria-hidden="true">→</span></a>
   <section class="card"><h2>Оставайся на связи с ИМИ</h2>
     <div class="links">${CONFIG.links.map((l,k)=>`<a class="lnk${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener">${l.img?`<img class="ava" src="${l.img}" alt="" width="40" height="40" loading="lazy">`:""}<span class="lt"><b>${esc(l.title)}</b><small>${esc(l.sub)}</small></span><span aria-hidden="true">→</span></a>`).join("")}</div>
   </section>`;
