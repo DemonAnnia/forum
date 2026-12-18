@@ -12,6 +12,7 @@ try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")d
 </script>
 <style>
 :root{
+  --teal:#1f9e97; --orange:#d9692a;
   --bg:#eef3f8; --card:#ffffff; --text:#14263d; --muted:#53657c; --border:#d5dfea;
   --navy:#2b619a; --soft:#e3edf7; --sea:#eef3fb; --land:#ffffff; --coast:#9fb3cf; --grat:#dbe5f2;
   --gc:#1f9e97; --rh:#8b97ab; --shadow:0 2px 10px rgba(20,50,90,.08);
@@ -40,6 +41,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand small{display:block;color:var(--muted);font-weight:600;font-size:.78em}
 .btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9em;cursor:pointer}
 h1{font-size:clamp(1.6em,4.2vw,2.5em);line-height:1.1;margin:.6em 0 .25em;color:var(--navy);letter-spacing:-.01em}
+.hl{color:var(--teal)}
+.panel.p-map{border-top:5px solid var(--navy)} .panel.p-globe{border-top:5px solid var(--teal)}
+.leg.l-gc{border-left:5px solid var(--gc)} .leg.l-rh{border-left:5px solid var(--rh)}
+.explain{border-top:5px solid var(--orange)!important}
+.explain h3{color:var(--orange)!important}
+#raceOut{color:var(--teal)!important}
 .lead{margin:0 0 1em;color:var(--muted);max-width:52em}
 .routes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .routes button{border:1.5px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:.92em;font-weight:600;cursor:pointer}
@@ -59,6 +66,7 @@ svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-web
 .rh{fill:none;stroke:var(--rh);stroke-width:3;stroke-dasharray:7 6;stroke-linecap:round}
 .city{fill:var(--gc);stroke:var(--card);stroke-width:2.5}
 .lbl{font-weight:800;font-size:18px;fill:var(--text);paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round}
+.exit{font-weight:800;font-size:15px;fill:var(--gc);paint-order:stroke;stroke:var(--sea);stroke-width:4px}
 .plane-gc{fill:var(--gc)} .plane-rh{fill:var(--rh)}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}
 .leg{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center}
@@ -85,27 +93,27 @@ body.picking #map{cursor:crosshair}
     <button class="btn" id="theme" type="button" aria-label="Сменить тему">☀︎ / ☾</button>
   </header>
 
-  <h1>Где на самом деле короче?</h1>
+  <h1>Где на самом деле <span class="hl">короче</span>?</h1>
   <p class="lead">Один и тот же перелёт — на плоской карте и на глобусе. Серая линия — прямая на карте. Бирюзовая — путь, которым на самом деле летают самолёты. Покрути глобус пальцем и сравни.</p>
 
   <div class="routes" id="routes"></div>
 
   <div class="grid">
-    <div class="panel">
+    <div class="panel p-map">
       <h2>Плоская карта <small>как в атласе</small></h2>
       <svg id="map" role="img" aria-label="Плоская карта с двумя маршрутами"></svg>
       <div class="pick" id="pickMsg">Нажми на карте точку старта</div>
       <div class="hint" id="polar" hidden>Кратчайший путь идёт почти через Северный полюс — а полюс плоская карта показать вообще не может: он растянут в бесконечность.</div>
     </div>
-    <div class="panel">
+    <div class="panel p-globe">
       <h2>Глобус <small>крути пальцем</small></h2>
       <svg id="globe" role="img" aria-label="Глобус с двумя маршрутами"></svg>
     </div>
   </div>
 
   <div class="legend">
-    <div class="leg"><i class="sw"></i><div><b id="dGc">—</b><span>бирюзовая: дуга большого круга — кратчайший путь</span></div></div>
-    <div class="leg"><i class="sw rh"></i><div><b id="dRh">—</b><span id="dRhNote">серая: прямая на плоской карте</span></div></div>
+    <div class="leg l-gc"><i class="sw"></i><div><b id="dGc">—</b><span>бирюзовая: дуга большого круга — кратчайший путь</span></div></div>
+    <div class="leg l-rh"><i class="sw rh"></i><div><b id="dRh">—</b><span id="dRhNote">серая: прямая на плоской карте</span></div></div>
   </div>
 
   <div class="race">
@@ -196,6 +204,7 @@ function build(svg, store, isGlobe){
   if(isGlobe) store.outline = el("path",{class:"outline"},svg);
   store.rh = el("path",{class:"rh"},svg);
   store.gc = el("path",{class:"gc"},svg);
+  store.exits = el("g",{},svg);
   store.cities = el("g",{},svg);
   store.planes = el("g",{},svg);
 }
@@ -217,22 +226,19 @@ function setRoute(a,b){
 }
 
 function fitMap(){
-  const all = {type:"MultiPoint", coordinates: gcC.concat(rhC)};
-  mercator.scale(1).translate([0,0]);
-  const b = d3.geoBounds(all);
-  let lonSpan = b[1][0]-b[0][0]; if (lonSpan < 0) lonSpan += 360;
-  const pad = Math.max(14, lonSpan*0.16);
-  const box = {type:"Polygon", coordinates:[[ [b[0][0]-pad, Math.max(-75,b[0][1]-pad*.6)], [b[1][0]+pad, Math.max(-75,b[0][1]-pad*.6)], [b[1][0]+pad, Math.min(82,b[1][1]+pad*.6)], [b[0][0]-pad, Math.min(82,b[1][1]+pad*.6)], [b[0][0]-pad, Math.max(-75,b[0][1]-pad*.6)] ]]};
-  const mid = (b[0][0] + lonSpan/2);
-  mercator.rotate([-mid,0]);
-  // fit by projected extent of box corners
-  mercator.scale(1).translate([0,0]);
-  const pts = box.coordinates[0].map(c=>mercator(c));
+  // центр карты — середина «прямой на карте» (у неё долгота меняется без скачков)
+  const mid=(A[1]+B[1])/2, lo=Math.min(A[1],B[1]), hi=Math.max(A[1],B[1]);
+  mercator.rotate([-mid,0]).scale(1).translate([0,0]);
+  const inWin=c=>{ let d=((c[0]-mid+540)%360)-180; return Math.abs(d) <= (hi-lo)/2+35; };
+  const pts=[[A[1],A[2]],[B[1],B[2]]].concat(rhC, gcC.filter(c=>Math.abs(c[1])<84 && inWin(c)))
+    .map(c=>mercator([c[0], Math.max(-80,Math.min(84,c[1]))]));
   const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
-  const w=Math.max(...xs)-Math.min(...xs), h=Math.max(...ys)-Math.min(...ys);
-  const k = Math.min(MW/w, MH/h);
-  const cx=(Math.max(...xs)+Math.min(...xs))/2, cy=(Math.max(...ys)+Math.min(...ys))/2;
-  mercator.scale(k).translate([MW/2 - cx*k, MH/2 - cy*k]);
+  let x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const px=Math.max((x1-x0)*0.14, 0.22), py=Math.max((y1-y0)*0.18, 0.16);
+  x0-=px; x1+=px; y1+=py;
+  y0=Math.max(y0-py, mercator([0,84])[1]);           // выше 84° карта бессмысленна
+  const k=Math.min(MW/(x1-x0), MH/(y1-y0));
+  mercator.scale(k).translate([MW/2-(x0+x1)/2*k, MH/2-(y0+y1)/2*k]);
 }
 function worldMap(){
   mercator.rotate([-15,0]).scale(1).translate([0,0]);
@@ -274,6 +280,15 @@ function drawMap(){
   if(land){ M.land.setAttribute("d", mp(land)); M.borders.setAttribute("d", mp(borders)); }
   M.rh.setAttribute("d", rhC.length? mp(L(rhC)) : "");
   M.gc.setAttribute("d", gcC.length? mp(L(gcC)) : "");
+  M.exits.innerHTML="";
+  if(gcC.length){ // где дуга уходит за край карты — подписываем
+    let prev=null, n=0;
+    for(const c of gcC){ const q=mercator(c); const out=!q||q[1]<0||q[1]>MH||q[0]<0||q[0]>MW;
+      if(prev && prev.out!==out && n<2){ const pt=out?prev.q:q; if(pt){ n++;
+        const top=pt[1]<40, x=Math.max(70,Math.min(MW-70,pt[0]));
+        const t=el("text",{class:"exit",x, y: top?22:pt[1]-10,"text-anchor":"middle"},M.exits); t.textContent= top?"↑ через полюс":"→ за край карты"; } }
+      prev={out,q}; }
+  }
   drawCities(M, mercator, false);
 }
 function drawGlobe(){
@@ -361,6 +376,10 @@ document.getElementById("theme").onclick=()=>{
 
 /* ---- старт ---- */
 build(mapSvg,M,false); build(globeSvg,G,true);
+{ // ссылка на свой маршрут: ?a=lon,lat&b=lon,lat
+  const q=new URLSearchParams(location.search), pa=(q.get("a")||"").split(",").map(Number), pb=(q.get("b")||"").split(",").map(Number);
+  if(pa.length===2&&pb.length===2&&[...pa,...pb].every(isFinite)){ A=["Старт",pa[0],pa[1]]; B=["Финиш",pb[0],pb[1]]; mark(own); }
+}
 setRoute(A,B);
 Promise.all([fetch("data/land-110m.json").then(r=>r.json()), fetch("data/countries-110m.json").then(r=>r.json())]).then(([l,c])=>{
   land=topojson.feature(l,l.objects.land);
