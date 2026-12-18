@@ -137,11 +137,11 @@ body.picking #map{cursor:crosshair}
 const R_EARTH = 6371, SPEED = 850;
 const CITIES = {
   ny:["Нью-Йорк",-74.01,40.71], msk:["Москва",37.62,55.76], la:["Лос-Анджелес",-118.24,34.05],
-  tok:["Токио",139.69,35.68], mad:["Мадрид",-3.70,40.42], van:["Ванкувер",-123.12,49.28]
+  tok:["Токио",139.69,35.68], mad:["Мадрид",-3.70,40.42], van:["Ванкувер",-123.12,49.28], ana:["Анадырь",177.51,64.73]
 };
-const ROUTES = [["ny","msk"],["msk","la"],["mad","tok"],["msk","van"]];
+const ROUTES = [["msk","ana"],["ny","msk"],["msk","la"],["mad","tok"]];
 const routesEl = document.getElementById("routes");
-let A = CITIES.ny, B = CITIES.msk, custom = null;
+let A = CITIES.msk, B = CITIES.ana, custom = null;
 
 ROUTES.forEach(([a,b],i) => {
   const bt = document.createElement("button"); bt.type = "button";
