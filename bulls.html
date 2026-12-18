@@ -22,27 +22,35 @@ try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")d
 :root{--bc-bull:#2b619a;--bc-cow:#1f9e97;--bc-key:#3d8fd9;--bc-red:#d0353b;--bc-lcd:#1d3fb8;--bc-lcdtx:#e8f0ff}
 :root[data-theme="dark"]{--bc-bull:#4f87c4;--bc-cow:#2bb5ac}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--bc-bull:#4f87c4;--bc-cow:#2bb5ac} }
-.bc-hero h1{margin:.2em 0 .25em}
-.bc-hero h1 .hl{color:var(--teal)}
-.bc-modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.bc-modes button{border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-weight:700;border-radius:99px;padding:8px 14px;min-height:42px;cursor:pointer}
+.bc-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding-top:12px;padding-bottom:12px;margin-bottom:14px}
+.bc-title h1{margin:0;font-size:clamp(1.5em,3.2vw,2em);line-height:1.1}
+.bc-title h1 .hl{color:var(--teal)}
+.bc-title p{margin:4px 0 0;font-size:.95em}
+.bc-modes{display:flex;flex-wrap:wrap;gap:8px}
+.bc-modes button{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-weight:800;border-radius:14px;padding:7px 14px;min-height:46px;cursor:pointer;line-height:1.15}
+.bc-modes button small{font-weight:600;font-size:.78em;color:var(--muted);white-space:nowrap}
 .bc-modes button.on{background:var(--accent-soft);border-color:var(--teal);color:var(--navy)}
-.bc-grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:860px){.bc-grid{grid-template-columns:minmax(0,1fr)}}
-.bc-dev{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px}
-.bc-top{display:flex;align-items:center;gap:14px;width:100%;justify-content:center}
-.bc-lcd{background:var(--bc-lcd);color:var(--bc-lcdtx);font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:clamp(16px,4.6vw,21px);line-height:1.35;border-radius:8px;padding:8px 12px;border:6px solid #233024;white-space:pre;min-width:0;box-shadow:inset 0 0 18px rgba(0,0,0,.35)}
-.bc-ring{flex:none;width:74px;height:74px}
-.bc-pad{background:#1b1f24;border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(100%,320px)}
-.bc-pad button{height:58px;border:0;border-radius:10px;font:inherit;font-weight:800;font-size:1.35em;color:#fff;background:var(--bc-key);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .06s,box-shadow .06s;touch-action:manipulation}
+.bc-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.bc-grid{grid-template-columns:minmax(0,1fr)}.bc-head{flex-direction:column;align-items:stretch}.bc-modes button{flex:1;min-width:0}}
+.bc-dev{margin:0;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,14px);padding:clamp(12px,2vh,18px)}
+.bc-top{display:flex;align-items:center;gap:14px;justify-content:center}
+.bc-lcd{background:var(--bc-lcd);color:var(--bc-lcdtx);font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:clamp(15px,4.4vw,21px);line-height:1.35;border-radius:8px;padding:7px 11px;border:6px solid #233024;white-space:pre;min-width:0;box-shadow:inset 0 0 18px rgba(0,0,0,.35)}
+.bc-ring{flex:none;width:70px;height:70px}
+.bc-padw{position:relative;width:min(100%,300px)}
+.bc-pad{background:#1b1f24;border-radius:16px;padding:11px;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.bc-pad button{height:clamp(42px,6.4vh,58px);border:0;border-radius:10px;font:inherit;font-weight:800;font-size:1.3em;color:#fff;background:var(--bc-key);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .06s,box-shadow .06s;touch-action:manipulation}
 .bc-pad button.r{background:var(--bc-red)}
 .bc-pad button.dim{opacity:.55}
 .bc-pad button:active,.bc-pad button.pr{transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,.35)}
-.bc-keys{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:.88em;color:var(--muted)}
-.bc-keys b{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;border-radius:6px;background:var(--bc-red);color:#fff;font-size:.9em;margin-right:4px}
-.bc-msg{min-height:1.4em;font-weight:700;text-align:center;color:var(--navy)}
-.bc-msg.bad{color:var(--bad)}
+.bc-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:2;white-space:nowrap;background:var(--navy);color:#fff;font-weight:700;font-size:.9em;padding:5px 12px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s}
+.bc-msg.show{opacity:1}
+.bc-msg.bad{background:var(--bad)}
+.bc-keys{display:grid;grid-template-columns:repeat(3,auto);gap:6px 14px;justify-content:center;font-size:.86em;color:var(--muted)}
+.bc-keys span{white-space:nowrap}
+.bc-keys b{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:21px;border-radius:6px;background:var(--bc-red);color:#fff;font-size:.9em;margin-right:4px}
 .bc-side{display:flex;flex-direction:column;gap:16px}
+.bc-hwrap{max-height:min(46vh,420px);overflow:auto}
+@media (max-width:860px){.bc-hwrap{max-height:none}}
 .bc-side .card{margin:0}
 .bc-rule{display:flex;gap:10px;align-items:center;margin:8px 0}
 .bc-t{flex:none;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.15em}
@@ -58,7 +66,7 @@ table.bc-h{width:100%;border-collapse:separate;border-spacing:0;font-variant-num
 .bc-pill.b{background:var(--bc-bull)}.bc-pill.c{background:var(--bc-cow)}.bc-pill.z{background:var(--accent-soft);color:var(--muted)}
 .bc-h tr.win td{background:var(--accent-soft)}
 .bc-empty{color:var(--muted);font-size:.92em;margin:6px 0 0}
-.bc-res{text-align:center}
+.bc-res{text-align:center;padding:14px 18px}
 .bc-res h2{margin:.1em 0 .3em}
 .bc-res .btn{margin-top:8px}
 .hidden{display:none!important}
@@ -75,14 +83,12 @@ table.bc-h{width:100%;border-collapse:separate;border-spacing:0;font-variant-num
     </div>
   </header>
 
-  <div class="card bc-hero">
-    <span class="kicker">Игра со стенда ИМИ</span>
-    <h1>Угадай <span class="hl">число</span></h1>
-    <p class="muted">Компьютер загадал число из разных цифр. После каждого хода он скажет, сколько <b>быков</b> и <b>коров</b>. Как на нашей плате с клавиатурой — только ходы видно сразу все.</p>
+  <div class="card bc-head">
+    <div class="bc-title"><h1>Быки и <span class="hl">коровы</span></h1><p class="muted">Угадай число из разных цифр — как на нашей плате со стенда ИМИ.</p></div>
     <div class="bc-modes" id="modes">
-      <button type="button" data-n="3" data-t="0">3 цифры · без таймера</button>
-      <button type="button" data-n="4" data-t="240">4 цифры · 4 минуты</button>
-      <button type="button" data-n="4" data-t="120">Сейф: 4 цифры · 2 минуты</button>
+      <button type="button" data-n="3" data-t="0">3 цифры<small>без таймера</small></button>
+      <button type="button" data-n="4" data-t="240">4 цифры<small>4 минуты</small></button>
+      <button type="button" data-n="4" data-t="120">Сейф<small>2 минуты</small></button>
     </div>
   </div>
 
@@ -92,16 +98,15 @@ table.bc-h{width:100%;border-collapse:separate;border-spacing:0;font-variant-num
         <div class="bc-lcd" id="lcd" aria-live="polite"></div>
         <svg class="bc-ring" id="ring" viewBox="0 0 74 74" aria-hidden="true"></svg>
       </div>
-      <div class="bc-msg" id="msg" role="status"></div>
-      <div class="bc-pad" id="pad"></div>
-      <div class="bc-keys"><span><b>#</b>проверить</span><span><b>*</b>стереть</span><span><b>C</b>стереть всё</span><span><b>A</b>новая игра</span><span><b>D</b>сдаться</span></div>
+      <div class="bc-padw"><div class="bc-pad" id="pad"></div><div class="bc-msg" id="msg" role="status"></div></div>
+      <div class="bc-keys"><span><b>#</b>проверить</span><span><b>*</b>стереть</span><span><b>C</b>стереть всё</span><span><b>B</b>прошлые ходы</span><span><b>A</b>новая игра</span><span><b>D</b>сдаться</span></div>
     </div>
 
     <div class="bc-side">
       <div class="card bc-res hidden" id="res"></div>
       <div class="card">
         <h2>Твои ходы</h2>
-        <table class="bc-h" id="hist"></table>
+        <div class="bc-hwrap"><table class="bc-h" id="hist"></table></div>
         <p class="bc-empty" id="histEmpty">Набери число и нажми <b>#</b> — здесь появится ответ.</p>
       </div>
       <div class="card">
@@ -134,7 +139,7 @@ function score(g){ let b = 0, c = 0; for (let i = 0; i < N; i++){ if (g[i] === s
 function newGame(){ secret = newSecret(); input = ''; hist = []; state = 'ready'; view = -1; pending = null; $('res').classList.add('hidden'); flash(''); draw(); }
 function setMode(n, t){ N = n; LIMIT = t; document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', +b.dataset.n === N && +b.dataset.t === LIMIT));
   try{ localStorage.setItem('imi_bulls_mode', N + ':' + LIMIT); }catch(e){} newGame(); }
-function flash(s, bad){ const m = $('msg'); m.textContent = s; m.classList.toggle('bad', !!bad); clearTimeout(msgT); if (s) msgT = setTimeout(() => { m.textContent = ''; }, 2200); }
+function flash(s, bad){ const m = $('msg'); m.textContent = s; m.classList.toggle('bad', !!bad); m.classList.toggle('show', !!s); clearTimeout(msgT); if (s) msgT = setTimeout(() => m.classList.remove('show'), 2200); }
 function twice(k, text){ if (pending === k){ pending = null; return true; } pending = k; flash(text); setTimeout(() => { if (pending === k) pending = null; }, 3000); return false; }
 function finish(won){ state = won ? 'won' : 'lost'; tEnd = Date.now(); const s = Math.round((tEnd - tStart) / 1000), r = $('res');
   r.innerHTML = won ? `<h2>🎉 Угадал!</h2><p>Число <b>${secret}</b> за <b>${hist.length}</b> ${word(hist.length)}${tStart ? ` и ${fmt(s)}` : ''}.</p><button class="btn" id="again">Ещё раз</button>`
