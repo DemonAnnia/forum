@@ -45,7 +45,7 @@ function plane() {
       return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1)))) * deg; });
     angleLabels(g, P, ang, col); vertices(g, P, col);
     const s = ang.reduce((a, b) => a + b, 0);
-    setOut("g3PlaneOut", s, `${ints(ang).join(" + ")} = ${Math.round(s)}°<br>Как ни тяни — ровно 180°.`);
+    setOut("g3PlaneOut", s, `${ints(ang).join(" + ")} = ${Math.round(s)}°<br>Как ни тяни — ровно 180°.<br>Вокруг точки помещается ровно 6 правильных треугольников: 6 × 60° = 360°.`);
   }
   draggable(svg, p => nearest(P, p, 28), (i, p) => { P[i] = [Math.max(12, Math.min(S - 12, p[0])), Math.max(12, Math.min(S - 12, p[1]))]; draw(); });
   document.querySelector('[data-g3reset="plane"]').onclick = () => { P = [[70, 240], [260, 220], [150, 80]]; draw(); };
@@ -95,7 +95,8 @@ function sphere() {
 /* ---------- 3. Плоскость Лобачевского (модель Пуанкаре в круге) ---------- */
 function hyper() {
   const svg = document.getElementById("g3Hyper"), col = "var(--g3-orange)", R = S / 2 - 10, C = S / 2;
-  const START = [[-0.44, 0.26], [0.46, 0.24], [0.0, -0.5]];
+  const TA = 2 * Math.PI / 7, TR = Math.tanh(Math.acosh(Math.cos(TA) / (1 - Math.cos(TA))) / 2);                        // правильные треугольники {3,7}: по 7 у каждой вершины
+  const START = [[0, 0], [TR * Math.cos(-Math.PI / 2 - TA / 2), TR * Math.sin(-Math.PI / 2 - TA / 2)], [TR * Math.cos(-Math.PI / 2 + TA / 2), TR * Math.sin(-Math.PI / 2 + TA / 2)]];
   let Z = START.map(z => z.slice());
   const g = el("g", {}, svg);
   const toS = z => [C + z[0] * R, C + z[1] * R], toZ = p => [(p[0] - C) / R, (p[1] - C) / R];
@@ -122,10 +123,11 @@ function hyper() {
   function draw() {
     g.innerHTML = "";
     el("circle", { cx: C, cy: C, r: R, class: "g3-sea" }, g);
-    // несколько «прямых» Лобачевского для фона — дуги, перпендикулярные краю
-    for (let k = 0; k < 6; k++) { const a1 = k * Math.PI / 3 + 0.3, a2 = a1 + 2.0;
-      const p = [0.999 * Math.cos(a1), 0.999 * Math.sin(a1)], q = [0.999 * Math.cos(a2), 0.999 * Math.sin(a2)], s0 = toS(p);
-      el("path", { d: `M${s0[0]},${s0[1]}${seg(p, q)}`, class: "g3-grat" }, g); }
+    if (!tiles) tiles = mosaic();
+    el("path", { d: tiles[1], class: "g3-tile" }, g);
+    el("path", { d: tiles[0] + tiles[1], class: "g3-tileln" }, g);
+    const E = Z.map(toS);                                         // «обычный» треугольник через те же точки — для сравнения
+    el("path", { d: "M" + E.map(p => p.join(",")).join("L") + "Z", class: "g3-ghost" }, g);
     const A = toS(Z[0]);
     el("path", { d: `M${A[0]},${A[1]}${seg(Z[0], Z[1])}${seg(Z[1], Z[2])}${seg(Z[2], Z[0])}Z`, class: "g3-tri", fill: "var(--g3-orange-soft)", stroke: col }, g);
     el("circle", { cx: C, cy: C, r: R, class: "g3-rim" }, g);
@@ -133,7 +135,24 @@ function hyper() {
       return Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1]))) * deg; });
     const P = Z.map(toS); angleLabels(g, P, ang, col); vertices(g, P, col);
     const s = ang.reduce((a, b) => a + b, 0);
-    setOut("g3HyperOut", s, `${ints(ang).join(" + ")} = ${Math.round(s)}°<br>Не хватает <b>${f1(180 - s)}°</b> — и чем больше треугольник, тем больше не хватает.`);
+    setOut("g3HyperOut", s, `${ints(ang).join(" + ")} = ${Math.round(s)}°<br>Не хватает <b>${f1(180 - s)}°</b>. Растяни треугольник к краю — не хватать будет всё больше.`);
+  }
+  // мозаика: отражаем исходный треугольник через его стороны, пока плитки не станут меньше пикселя
+  let tiles = null;
+  function reflect(x, p, q) {
+    const G = geo(p, q);
+    if (!G) { const u = Math.hypot(...p) > Math.hypot(...q) ? p : q, l = Math.hypot(...u), e = [u[0] / l, u[1] / l], d = x[0] * e[0] + x[1] * e[1]; return [2 * d * e[0] - x[0], 2 * d * e[1] - x[1]]; }
+    const dx = x[0] - G.c[0], dy = x[1] - G.c[1], k = G.r * G.r / (dx * dx + dy * dy); return [G.c[0] + dx * k, G.c[1] + dy * k];
+  }
+  function mosaic() {
+    const seen = new Set(), out = ["", ""], key = t => t.map(v => v.map(x => Math.round(x * 1e4)).join(",")).sort().join(";");
+    const queue = [[START, 0]]; seen.add(key(START)); let n = 0;
+    while (queue.length && n < 6000) { const [t, par] = queue.shift(); n++;
+      const a = toS(t[0]); out[par] += `M${a[0].toFixed(1)},${a[1].toFixed(1)}${seg(t[0], t[1])}${seg(t[1], t[2])}${seg(t[2], t[0])}Z`;
+      for (let i = 0; i < 3; i++) { const p = t[i], q = t[(i + 1) % 3], o = t[(i + 2) % 3];
+        const nt = [p, q, reflect(o, p, q)]; const per = Math.max(...[0, 1, 2].map(j => Math.hypot(nt[j][0] - nt[(j + 1) % 3][0], nt[j][1] - nt[(j + 1) % 3][1])));
+        if (per * R < 6) continue; const k = key(nt); if (seen.has(k)) continue; seen.add(k); queue.push([nt, 1 - par]); } }
+    return out;
   }
   draggable(svg, p => nearest(Z.map(toS), p, 28), (i, p) => { let z = toZ(p); const l = Math.hypot(...z); if (l > 0.93) z = [z[0] / l * 0.93, z[1] / l * 0.93]; Z[i] = z; draw(); });
   document.querySelector('[data-g3reset="hyper"]').onclick = () => { Z = START.map(z => z.slice()); draw(); };

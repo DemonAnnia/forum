@@ -144,6 +144,13 @@ body.picking #map{cursor:crosshair}
 .g3-extra{color:var(--muted);font-size:.9em;line-height:1.4;margin-top:2px}
 .g3-tip{margin-top:auto;padding-top:10px;color:var(--muted);font-size:.82em;line-height:1.4}
 body.tab-geom .gl-race{display:none}
+.g3-tile{fill:var(--g3-orange);opacity:.13}
+.g3-tileln{fill:none;stroke:var(--g3-orange);stroke-opacity:.35;stroke-width:.8}
+.g3-ghost{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:5 5;opacity:.8}
+.g3-how{margin-top:10px;border-top:1px solid var(--border);padding-top:8px;font-size:.88em;line-height:1.45}
+.g3-how summary{cursor:pointer;font-weight:800;color:var(--g3-orange);min-height:32px;display:flex;align-items:center}
+.g3-how ol{margin:4px 0 6px;padding-left:1.2em}.g3-how li{margin:0 0 6px}.g3-how p{margin:0;color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -228,7 +235,15 @@ body.tab-geom .gl-race{display:none}
         <div class="g3-head"><span class="g3-tag">Плоскость Лобачевского</span><small>Николай Лобачевский, 1826</small><button class="g3-reset" type="button" data-g3reset="hyper" aria-label="Вернуть как было">⟲</button></div>
         <svg id="g3Hyper" class="g3-svg" role="img" aria-label="Треугольник на плоскости Лобачевского"></svg>
         <div class="g3-out" id="g3HyperOut"><div class="g3-sum">Сумма углов: <b>—</b></div><div class="g3-extra"></div></div>
-        <div class="g3-tip">Это «карта» бесконечной плоскости в круге (модель Пуанкаре): край круга — бесконечность, а прямые — дуги, перпендикулярные краю. Седло (чипсина Pringles) — кусочек такой плоскости.</div>
+        <details class="g3-how" open>
+          <summary>Как понять эту картинку?</summary>
+          <ol>
+            <li><b>Это вся бесконечная плоскость, сжатая в круг.</b> Чем ближе к краю, тем мельче всё нарисовано. Дойти до края нельзя: он бесконечно далеко.</li>
+            <li><b>Все треугольнички мозаики на самом деле одинаковые</b> — у края они только нарисованы мельче. Посчитай: в центре их сходится <b>7</b>. На обычной плоскости таких помещается только 6 (6 × 60° = 360°), значит здесь каждый угол меньше 60°.</li>
+            <li><b>Прямые здесь выглядят как дуги.</b> Растяни треугольник побольше: серый пунктир — «обычный» треугольник через те же точки. Стороны Лобачевского прогибаются внутрь, поэтому углы острее.</li>
+          </ol>
+          <p>Похожая форма в жизни — седло или чипсина Pringles.</p>
+        </details>
       </div>
     </div>
     <div class="card">
