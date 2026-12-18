@@ -110,12 +110,12 @@ function sphere() {
 function saddle() {
   const cv = document.getElementById("g3Hyper"), ctx = cv.getContext("2d"), AS = 0.5, C = S / 2, K = 132;
   const START = [[0.74 * Math.cos(1.75), 0.74 * Math.sin(1.75)], [0.74 * Math.cos(-0.35), 0.74 * Math.sin(-0.35)], [0.74 * Math.cos(-2.45), 0.74 * Math.sin(-2.45)]];
-  let V = START.map(v => v.slice()), az = 0.35, el = 0.72, auto = true, M = null, sides = null, dpr = 1;
+  let cur = null, V = START.map(v => v.slice()), az = 0.35, el = 0.72, auto = true, M = null, ox = 0, oy = 0, fitOnce = true, sides = null, dpr = 1;
   const P = (x, y) => [x, y, AS * (x * x - y * y)];
   // камера: строки матрицы — экранные «вправо», «вверх» и глубина (больше — дальше)
   const camInit = () => { const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el); return [[ca, -sa, 0], [sa * se, ca * se, ce], [sa * ce, ca * ce, -se]]; };
   M = camInit();
-  const view = q => [C + K * (M[0][0] * q[0] + M[0][1] * q[1] + M[0][2] * q[2]), C + 10 - K * (M[1][0] * q[0] + M[1][1] * q[1] + M[1][2] * q[2]), M[2][0] * q[0] + M[2][1] * q[1] + M[2][2] * q[2]];
+  const view = q => [C + ox + K * (M[0][0] * q[0] + M[0][1] * q[1] + M[0][2] * q[2]), C + oy - K * (M[1][0] * q[0] + M[1][1] * q[1] + M[1][2] * q[2]), M[2][0] * q[0] + M[2][1] * q[1] + M[2][2] * q[2]];
   // кратчайший путь по поверхности: «натягиваем нитку» — минимизируем энергию ломаной
   function relax(pts, it) { const n = pts.length;
     for (let k = 0; k < it; k++) for (let i = 1; i < n - 1; i++) { const [x, y] = pts[i], a = P(...pts[i - 1]), b = P(...pts[i + 1]), c = P(x, y);
@@ -137,6 +137,10 @@ function saddle() {
   function fit() { dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = S * dpr; cv.height = S * dpr; }
   function draw() {
     if (!pal) theme(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, S, S);
+    // держим седло по центру рисунка (плавно, чтобы не дёргалось при вращении)
+    if (cur === null) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const sx = ox, sy = oy; ox = oy = 0;
+      for (let k = 0; k < 48; k++) { const t = k / 48 * 2 * Math.PI; for (const r of [1, .5]) { const q = view(P(r * Math.cos(t), r * Math.sin(t))); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } }
+      const tx = C - (x0 + x1) / 2, ty = C - (y0 + y1) / 2, e = fitOnce ? 1 : .12; ox = sx + (tx - sx) * e; oy = sy + (ty - sy) * e; fitOnce = false; }
     const NR = 22, NT = 72, quads = [];
     const ringXY = sides[0].concat(sides[1].slice(1), sides[2].slice(1));
     const inside = (x, y) => { let c = false; for (let i = 0, j = ringXY.length - 1; i < ringXY.length; j = i++) { const [xi, yi] = ringXY[i], [xj, yj] = ringXY[j];
@@ -186,7 +190,7 @@ function saddle() {
       const gx = (f(x + 1e-4, y) - f0) / 1e-4, gy = (f(x, y + 1e-4) - f0) / 1e-4, g = Math.hypot(gx, gy) || 1; const nx = x - h * gx / g, ny = y - h * gy / g;
       if (f(nx, ny) < f0) { x = nx; y = ny; } else h /= 2; }
     const r = Math.hypot(x, y); if (r > 0.94) { x *= 0.94 / r; y *= 0.94 / r; } return [x, y]; }
-  let cur = null, last = null, raf = 0;
+  let last = null, raf = 0;
   const redraw = (it = 40) => { solve(it); if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
   cv.addEventListener("pointerdown", e => { auto = false; const p = pos(e); cur = pick(p); last = p; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
   cv.addEventListener("pointermove", e => { if (cur === null) return; const p = pos(e);
@@ -197,7 +201,7 @@ function saddle() {
     last = p; });
   const up = () => { cur = null; redraw(200); }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   function spin() { if (auto && !document.getElementById("tabGeom").hidden) { M = orth(mmul(M, rotZ(-0.006))); draw(); } requestAnimationFrame(spin); }
-  document.querySelector('[data-g3reset="hyper"]').onclick = () => { V = START.map(v => v.slice()); sides = null; M = camInit(); auto = true; solve(600); draw(); };
+  document.querySelector('[data-g3reset="hyper"]').onclick = () => { V = START.map(v => v.slice()); sides = null; M = camInit(); auto = true; fitOnce = true; solve(600); draw(); };
   new MutationObserver(() => { pal = null; draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   fit(); solve(600); draw(); requestAnimationFrame(spin);
 }
