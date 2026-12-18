@@ -99,7 +99,9 @@ body.picking #map{cursor:crosshair}
 #map.zoomed{touch-action:none}
 #globe{cursor:grab}
 @media (max-width:860px){ .zoom button{width:36px;height:36px} }
-.gl-why{text-align:center;margin:-4px 0 8px}
+.gl-whycard h2{margin:0 0 8px}
+.gl-whylist{margin:0;padding-left:1.3em;line-height:1.5}.gl-whylist li{margin:0 0 8px}
+.gl-whygo{display:block;padding:6px 0 0;font-size:.95em;color:var(--teal);text-align:left}
 .dr-item.on{background:var(--accent-soft)}
 .dr-item>span:nth-child(2){flex:1;min-width:0}
 .dr-item b{display:block;line-height:1.25}
@@ -217,7 +219,15 @@ body.tab-geom .gl-race{display:none}
     <div class="card compact"><i class="sw rh"></i><div><b id="dRh">—</b><span id="dRhNote">серая: прямая на плоской карте</span></div></div>
   </div>
 
-  <div class="gl-why"><button class="linkbtn" id="whyBtn" type="button">Почему так получается? ›</button></div>
+  <div class="card gl-whycard" id="why">
+    <h2>Почему самолёт летит «дугой»?</h2>
+    <ol class="gl-whylist">
+      <li><b>Земля — шар, а карта плоская.</b> Чтобы развернуть шар на лист, карту растягивают — сильнее всего на севере. Поэтому Гренландия на карте почти с Африку, а на самом деле в 14 раз меньше.</li>
+      <li><b>Кратчайший путь по шару — дуга большого круга</b>, как экватор. Посмотри на глобус: бирюзовая линия идёт по нему прямо, а серая делает крюк к югу.</li>
+      <li><b>На плоской карте эта «прямая» шара выглядит дугой</b> и уходит на север. Поэтому самолёты из Москвы в Анадырь летят над Севером — так короче.</li>
+    </ol>
+    <button class="linkbtn gl-whygo" type="button" data-tab-go="geom">🔺 Треугольник из таких дуг — больше 180°. Посмотри «Три геометрии» ›</button>
+  </div>
   </section>
 
   <section id="tabGeom" hidden>
@@ -715,7 +725,7 @@ function openMenu(open){ renderDrawer(open); drawer.classList.add("open"); drawe
   scrim.classList.remove("hidden"); requestAnimationFrame(()=>scrim.classList.add("show")); menuBtn.setAttribute("aria-expanded","true"); document.getElementById("menuClose").focus(); }
 function closeMenu(){ if(!drawer.classList.contains("open")) return; drawer.classList.remove("open"); drawer.setAttribute("inert",""); drawer.setAttribute("aria-hidden","true");
   scrim.classList.remove("show"); setTimeout(()=>scrim.classList.add("hidden"),250); menuBtn.setAttribute("aria-expanded","false"); }
-menuBtn.onclick=()=>{ let first=false; try{ first=!localStorage.getItem("imi_globus_menu"); localStorage.setItem("imi_globus_menu","1"); }catch(e){} openMenu(first?"how":undefined); }; document.getElementById("whyBtn").onclick=()=>openMenu("why"); scrim.onclick=closeMenu;
+menuBtn.onclick=()=>{ let first=false; try{ first=!localStorage.getItem("imi_globus_menu"); localStorage.setItem("imi_globus_menu","1"); }catch(e){} openMenu(first?"how":undefined); }; scrim.onclick=closeMenu;
 document.getElementById("menuClose").onclick=()=>{ closeMenu(); menuBtn.focus(); };
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMenu(); });
 
