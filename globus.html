@@ -18,7 +18,7 @@
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo-imi.webp">
-<link rel="stylesheet" href="css/style.css?v=46">
+<link rel="stylesheet" href="css/style.css?v=47">
 <script>
 try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}
 </script>
@@ -292,7 +292,8 @@ body.tab-geom .gl-race{display:none}
   <div class="drawer-head"><button class="icon-btn" id="menuClose" aria-label="Закрыть меню">✕</button></div>
   <div id="drawerBody"></div>
 </aside>
-<script src="js/config.js?v=46"></script>
+<script src="js/config.js?v=47"></script>
+<script src="js/station.js?v=47"></script>
 <script src="data/cities.js?v=2"></script>
 <script src="js/vendor/d3-array.min.js"></script>
 <script src="js/vendor/d3-geo.min.js"></script>
@@ -721,7 +722,7 @@ function renderDrawer(open){
     <div class="dr-sec"><h3>Маршруты</h3>${routes}
       <button class="dr-item" data-r="own"><span class="dr-ic gl-ic">✎</span><span><b>Свой маршрут</b><small class="gl-sm">отметь старт и финиш на карте</small></span></button></div>
     <details class="dr-sec dr-det" id="drWhy"${open==="why"?" open":""}><summary><h3>Почему так?</h3></summary><div class="gl-whytxt">${WHY}</div></details>
-    <div class="dr-sec"><a class="dr-item" href="bulls.html"><span class="dr-ic gl-ic">🐂</span><span><b>Быки и коровы</b><small class="gl-sm">игра со стенда — угадай число</small></span></a></div>
+    ${stationNav(document.body.classList.contains("tab-geom")?"geom":"map")}
     <div class="dr-sec"><h3>ИМИ МПГУ</h3>
       <div class="dr-links">${links.map((l,k)=>`<a class="dr-link${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener">${l.img?`<img class="ava" src="${l.img}" alt="" width="28" height="28" loading="lazy">`:""}<b>${escH(l.title)}</b><small>${l.sub==="Telegram"?"TG":"VK"}</small></a>`).join("")}</div></div>
     <div class="dr-sec dr-row"><button class="dr-mini" id="drTheme">${dark?"☀️ Светлая":"🌙 Тёмная"}</button></div>`;

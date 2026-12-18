@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2b619a">
+<title>Станция ИМИ — математика, которую можно потрогать</title>
+<meta name="description" content="Интерактивы станции ИМИ МПГУ: карта и глобус, три геометрии, игра «Быки и коровы».">
+<meta property="og:title" content="Станция ИМИ — математика, которую можно потрогать">
+<meta property="og:description" content="Почему самолёт летит дугой, сколько градусов в треугольнике на шаре и седле, и игра «Быки и коровы».">
+<meta property="og:image" content="https://demonannia.github.io/forum/img/og-station.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta property="og:url" content="https://demonannia.github.io/forum/station.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ИМИ МПГУ">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/logo-imi.webp">
+<link rel="stylesheet" href="css/style.css?v=47">
+<script>
+try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}
+</script>
+<style>
+.st-hero h1{margin:.15em 0 .2em}
+.st-hero h1 .hl{color:var(--teal)}
+.st-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.st-grid{grid-template-columns:minmax(0,1fr)}}
+.st-tile{position:relative;display:flex;flex-direction:column;gap:10px;margin:0;text-decoration:none;color:var(--text);border-top:6px solid var(--c);transition:transform .15s,box-shadow .15s;overflow:hidden}
+.st-tile:hover,.st-tile:focus-visible{transform:translateY(-3px);box-shadow:0 10px 28px rgba(20,38,61,.16);outline:none}
+.st-art{height:150px;border-radius:14px;background:var(--cs);display:flex;align-items:center;justify-content:center}
+.st-art svg{height:120px;width:auto}
+.st-tile h2{margin:4px 0 0;font-size:1.35em;color:var(--c)}
+.st-tile p{margin:0;color:var(--muted);line-height:1.45}
+.st-go{margin-top:auto;padding-top:6px;font-weight:800;color:var(--c)}
+.st-t1{--c:var(--teal);--cs:rgba(31,158,151,.12)}
+.st-t2{--c:#d9692a;--cs:rgba(217,105,42,.12)}
+.st-t3{--c:#d0353b;--cs:rgba(208,53,59,.10)}
+:root[data-theme="dark"] .st-t2{--c:#f09a5f} :root[data-theme="dark"] .st-t3{--c:#ef6b6f}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .st-t2{--c:#f09a5f} :root:not([data-theme="light"]) .st-t3{--c:#ef6b6f} }
+@media (max-width:900px){.st-tile{flex-direction:row;align-items:center;gap:14px}.st-art{flex:none;width:96px;height:96px}.st-art svg{height:72px}.st-txt{min-width:0}.st-go{display:none}.st-tile h2{font-size:1.15em;margin:0 0 2px}.st-tile p{font-size:.92em}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="icon-btn burger" id="menuBtn" aria-label="Меню" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+    <div class="brand">
+      <div class="chip"><img src="img/logo-imi.webp" alt="Логотип ИМИ"></div>
+      <div class="chip"><img src="img/logo-mpgu.webp" alt="Логотип МПГУ"></div>
+      <div class="brand-text">Станция ИМИ<small>Институт математики и информатики МПГУ</small></div>
+    </div>
+  </header>
+
+  <div class="card st-hero">
+    <span class="kicker">Интерактивы</span>
+    <h1>Математика, которую можно <span class="hl">потрогать</span></h1>
+    <p class="muted">Выбирай, с чего начать: покрути глобус, растяни треугольник на седле или угадай число, как на нашей плате.</p>
+  </div>
+
+  <div class="st-grid">
+    <a class="card st-tile st-t1" href="globus.html">
+      <div class="st-art"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="#fff" stroke="currentColor" stroke-width="0" /><circle cx="60" cy="60" r="46" fill="none" stroke="#1f9e97" stroke-width="4"/><path d="M14 60h92M60 14c18 18 18 74 0 92M60 14c-18 18-18 74 0 92M22 38h76M22 82h76" fill="none" stroke="#1f9e97" stroke-width="2.5" opacity=".55"/><path d="M30 70 Q60 18 92 56" fill="none" stroke="#1f9e97" stroke-width="5" stroke-linecap="round"/><path d="M30 70 L92 56" fill="none" stroke="#8b97ab" stroke-width="3.5" stroke-dasharray="6 5"/><circle cx="30" cy="70" r="6" fill="#2b619a"/><circle cx="92" cy="56" r="6" fill="#2b619a"/></svg></div>
+      <div class="st-txt"><h2>Карта и глобус</h2><p>Почему самолёт из Москвы в Анадырь летит «дугой»? Запусти два самолёта наперегонки.</p></div>
+      <span class="st-go">Открыть →</span>
+    </a>
+    <a class="card st-tile st-t2" href="globus.html#geom">
+      <div class="st-art"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M16 54 Q40 30 60 46 Q80 62 104 36 L104 84 Q80 110 60 94 Q40 78 16 102Z" fill="#fbe1cd" stroke="#d9692a" stroke-width="2.5"/><path d="M38 76 Q60 66 86 72 Q70 60 62 44 Q52 62 38 76Z" fill="#d9692a" opacity=".35" stroke="#d9692a" stroke-width="3.5" stroke-linejoin="round"/><circle cx="38" cy="76" r="4.5" fill="#d9692a"/><circle cx="86" cy="72" r="4.5" fill="#d9692a"/><circle cx="62" cy="44" r="4.5" fill="#d9692a"/></svg></div>
+      <div class="st-txt"><h2>Три геометрии</h2><p>Сколько градусов в треугольнике на плоскости, на шаре и на седле? Тяни вершины и смотри.</p></div>
+      <span class="st-go">Открыть →</span>
+    </a>
+    <a class="card st-tile st-t3" href="bulls.html">
+      <div class="st-art"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="14" width="76" height="26" rx="5" fill="#1d3fb8" stroke="#233024" stroke-width="4"/><text x="60" y="32" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#e8f0ff">1B 2C</text><rect x="26" y="48" width="68" height="62" rx="8" fill="#1b1f24"/><g fill="#3d8fd9"><rect x="32" y="54" width="12" height="11" rx="2"/><rect x="47" y="54" width="12" height="11" rx="2"/><rect x="62" y="54" width="12" height="11" rx="2"/><rect x="32" y="68" width="12" height="11" rx="2"/><rect x="47" y="68" width="12" height="11" rx="2"/><rect x="62" y="68" width="12" height="11" rx="2"/><rect x="32" y="82" width="12" height="11" rx="2"/><rect x="47" y="82" width="12" height="11" rx="2"/><rect x="62" y="82" width="12" height="11" rx="2"/><rect x="47" y="96" width="12" height="9" rx="2"/></g><g fill="#d0353b"><rect x="77" y="54" width="12" height="11" rx="2"/><rect x="77" y="68" width="12" height="11" rx="2"/><rect x="77" y="82" width="12" height="11" rx="2"/><rect x="32" y="96" width="12" height="9" rx="2"/><rect x="62" y="96" width="12" height="9" rx="2"/><rect x="77" y="96" width="12" height="9" rx="2" opacity=".55"/></g></svg></div>
+      <div class="st-txt"><h2>Быки и коровы</h2><p>Угадай число из разных цифр по подсказкам «быки» и «коровы» — как на нашей плате.</p></div>
+      <span class="st-go">Играть →</span>
+    </a>
+  </div>
+</div>
+
+<div class="scrim hidden" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Меню" aria-hidden="true" inert>
+  <div class="drawer-head"><button class="icon-btn" id="menuClose" aria-label="Закрыть меню">✕</button></div>
+  <div id="drawerBody"></div>
+</aside>
+
+<script src="js/config.js?v=47"></script>
+<script src="js/station.js?v=47"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id), drawer = $('drawer'), scrim = $('scrim'), menuBtn = $('menuBtn');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const curT = () => document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+function renderDrawer(){
+  const links = (typeof CONFIG !== 'undefined' && CONFIG.links) || [];
+  $('drawerBody').innerHTML = stationNav('station') + `
+    <div class="dr-sec"><h3>ИМИ МПГУ</h3>
+      <div class="dr-links">${links.map((l, k) => `<a class="dr-link${k === 0 ? ' main' : ''}" href="${l.url}" target="_blank" rel="noopener">${l.img ? `<img class="ava" src="${l.img}" alt="" width="28" height="28" loading="lazy">` : ''}<b>${esc(l.title)}</b><small>${l.sub === 'Telegram' ? 'TG' : 'VK'}</small></a>`).join('')}</div></div>
+    <div class="dr-sec dr-row"><button class="dr-mini" id="drTheme">${curT() === 'dark' ? '☀️ Светлая' : '🌙 Тёмная'}</button></div>`;
+  $('drTheme').onclick = () => { const nx = curT() === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = nx; try{ localStorage.setItem('imi_quest_theme', nx); }catch(e){} renderDrawer(); };
+}
+function openMenu(){ renderDrawer(); drawer.classList.add('open'); drawer.removeAttribute('inert'); drawer.setAttribute('aria-hidden', 'false');
+  scrim.classList.remove('hidden'); requestAnimationFrame(() => scrim.classList.add('show')); menuBtn.setAttribute('aria-expanded', 'true'); $('menuClose').focus(); }
+function closeMenu(){ if (!drawer.classList.contains('open')) return; drawer.classList.remove('open'); drawer.setAttribute('inert', ''); drawer.setAttribute('aria-hidden', 'true');
+  scrim.classList.remove('show'); setTimeout(() => scrim.classList.add('hidden'), 250); menuBtn.setAttribute('aria-expanded', 'false'); }
+menuBtn.onclick = openMenu; scrim.onclick = closeMenu; $('menuClose').onclick = () => { closeMenu(); menuBtn.focus(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+})();
+</script>
+</body>
+</html>

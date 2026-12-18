@@ -461,3 +461,14 @@ header{justify-content:flex-start} header .hdr-right{margin-left:auto}
 /* вопрос задачи — отдельной строкой, списки и коды в условии */
 .task-q .ask{display:block;margin-top:.6em;font-weight:700}
 .task-q b.code{display:inline-block;margin:.35em 0 .1em;padding:.15em .6em;border-radius:10px;background:var(--accent-soft);font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.06em;font-size:1.05em}
+
+/* общее меню интерактивов станции */
+.dr-item.st-nav{gap:12px;text-decoration:none;color:var(--text)}
+.dr-item.st-nav>span.st-ic{width:34px;height:34px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.st-ic svg{width:18px;height:18px}
+.st-ic.st-station{background:var(--navy)}.st-ic.st-map{background:var(--teal)}.st-ic.st-geom{background:#d9692a}.st-ic.st-bulls{background:#d0353b}
+.st-tx{display:flex;flex-direction:column;min-width:0;text-align:left}
+.st-tx b{font-weight:700;line-height:1.2}
+.st-tx small{margin:0!important;color:var(--muted);font-size:.8em}
+.dr-item.st-nav em{margin-left:auto;font-style:normal;font-size:.78em;color:var(--muted)}
+.dr-item.st-nav.cur{background:var(--accent-soft)}

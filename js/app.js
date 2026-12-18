@@ -539,8 +539,7 @@ function renderDrawer(openHow=false){
       <div class="dr-tip">💡 Остров можно отложить и вернуться — прогресс сохранится</div>
     </details>
     <div class="dr-sec"><h3>Ещё на станции ИМИ</h3>
-      <a class="dr-item" href="globus.html"><span>🌍</span>Карта и глобус<small>как летают самолёты</small></a>
-      <a class="dr-item" href="bulls.html"><span>🐂</span>Быки и коровы<small>угадай число</small></a></div>
+      <a class="dr-item st-nav" href="station.html"><span class="st-ic st-station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span><span class="st-tx"><b>Интерактивы</b><small>карта и глобус, три геометрии, быки и коровы</small></span></a></div>
     <div class="dr-sec"><h3>ИМИ МПГУ</h3>
       <div class="dr-links">${CONFIG.links.map((l,k)=>`<a class="dr-link${k===0?" main":""}" href="${l.url}" target="_blank" rel="noopener">${l.img?`<img class="ava" src="${l.img}" alt="" width="28" height="28" loading="lazy">`:""}<b>${esc(l.title)}</b><small>${l.sub==="Telegram"?"TG":"VK"}</small></a>`).join("")}</div></div>
     <div class="dr-sec dr-row">
