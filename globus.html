@@ -14,18 +14,18 @@ try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")d
 :root{
   --bg:#eef3f8; --card:#ffffff; --text:#14263d; --muted:#53657c; --border:#d5dfea;
   --navy:#2b619a; --soft:#e3edf7; --sea:#eef3fb; --land:#ffffff; --coast:#9fb3cf; --grat:#dbe5f2;
-  --gc:#2b619a; --rh:#8b97ab; --shadow:0 2px 10px rgba(20,50,90,.08);
+  --gc:#1f9e97; --rh:#8b97ab; --shadow:0 2px 10px rgba(20,50,90,.08);
 }
 :root[data-theme="dark"]{
   --bg:#0c1622; --card:#132233; --text:#e6eef7; --muted:#9db0c6; --border:#24384f;
   --navy:#7fb2ea; --soft:#1b3047; --sea:#0f1d2c; --land:#1d3047; --coast:#3d5a7a; --grat:#1a2d42;
-  --gc:#7fb2ea; --rh:#8392a8; --shadow:none;
+  --gc:#45d0c6; --rh:#8392a8; --shadow:none;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0c1622; --card:#132233; --text:#e6eef7; --muted:#9db0c6; --border:#24384f;
     --navy:#7fb2ea; --soft:#1b3047; --sea:#0f1d2c; --land:#1d3047; --coast:#3d5a7a; --grat:#1a2d42;
-    --gc:#7fb2ea; --rh:#8392a8; --shadow:none;
+    --gc:#45d0c6; --rh:#8392a8; --shadow:none;
   }
 }
 *{box-sizing:border-box}
@@ -86,7 +86,7 @@ body.picking #map{cursor:crosshair}
   </header>
 
   <h1>Где на самом деле короче?</h1>
-  <p class="lead">Один и тот же перелёт — на плоской карте и на глобусе. Серая линия — прямая на карте. Синяя — путь, которым на самом деле летают самолёты. Покрути глобус пальцем и сравни.</p>
+  <p class="lead">Один и тот же перелёт — на плоской карте и на глобусе. Серая линия — прямая на карте. Бирюзовая — путь, которым на самом деле летают самолёты. Покрути глобус пальцем и сравни.</p>
 
   <div class="routes" id="routes"></div>
 
@@ -104,7 +104,7 @@ body.picking #map{cursor:crosshair}
   </div>
 
   <div class="legend">
-    <div class="leg"><i class="sw"></i><div><b id="dGc">—</b><span>синяя: дуга большого круга — кратчайший путь</span></div></div>
+    <div class="leg"><i class="sw"></i><div><b id="dGc">—</b><span>бирюзовая: дуга большого круга — кратчайший путь</span></div></div>
     <div class="leg"><i class="sw rh"></i><div><b id="dRh">—</b><span id="dRhNote">серая: прямая на плоской карте</span></div></div>
   </div>
 
@@ -116,7 +116,7 @@ body.picking #map{cursor:crosshair}
   <div class="explain">
     <h3>Почему так?</h3>
     <p>Земля — шар, а карта — плоская. Чтобы развернуть шар на лист, карту приходится растягивать, и сильнее всего — на севере и юге. Поэтому Гренландия на карте размером почти с Африку, хотя на самом деле она в 14 раз меньше.</p>
-    <p>Посмотри на глобус: там <b>синяя линия идёт прямо</b>, а серая делает крюк к югу. На шаре «прямая» — это дуга большого круга, как экватор. Плоская карта её изгибает — вот и получается «дуга».</p>
+    <p>Посмотри на глобус: там <b>бирюзовая линия идёт прямо</b>, а серая делает крюк к югу. На шаре «прямая» — это дуга большого круга, как экватор. Плоская карта её изгибает — вот и получается «дуга».</p>
     <p class="hint">Сумма углов треугольника на шаре тоже больше 180° — это та же геометрия. Подробнее — на станции ИМиИ.</p>
   </div>
 </div>
@@ -344,10 +344,10 @@ document.getElementById("go").onclick=()=>{
     const s=(now-t0)/T*Math.max(dg,dr); // пройдено км
     race.fg=Math.min(1,s/dg); race.fr=Math.min(1,s/dr);
     const h=Math.min(s,dr)/SPEED;
-    out.textContent = race.fg>=1 && race.fr<1 ? `Синий уже прилетел за ${hm(dg/SPEED)}! Серый ещё в пути…` : `В пути: ${hm(h)}`;
+    out.textContent = race.fg>=1 && race.fr<1 ? `Бирюзовый уже прилетел за ${hm(dg/SPEED)}! Серый ещё в пути…` : `В пути: ${hm(h)}`;
     drawMap(); drawGlobe();
     if(race.fr<1) race.id=requestAnimationFrame(tick);
-    else out.textContent = dr-dg>30 ? `Синий: ${hm(dg/SPEED)}, серый: ${hm(dr/SPEED)} — по дуге быстрее на ${hm((dr-dg)/SPEED)}` : "Маршруты почти одинаковые — прилетели вместе";
+    else out.textContent = dr-dg>30 ? `Бирюзовый: ${hm(dg/SPEED)}, серый: ${hm(dr/SPEED)} — по дуге быстрее на ${hm((dr-dg)/SPEED)}` : "Маршруты почти одинаковые — прилетели вместе";
   };
   race={fg:0,fr:0,id:requestAnimationFrame(tick)};
 };
