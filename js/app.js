@@ -285,6 +285,13 @@ function renderMath(node){
   try{ renderMathInElement(node,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false,strict:false}); }catch(e){}
 }
 
+/* «Быки и коровы»: ходы из условия — табличкой, по строке на ход */
+function bcTable(q){
+  const re=/(\d{3,4})\s*→\s*(\d+)\s*бык[а-яё]*,\s*(\d+)\s*коров[а-яё]*/g, mv=[...q.matchAll(re)];
+  if (mv.length<2) return q;
+  const last=mv[mv.length-1], intro=q.slice(0,mv[0].index).trim(), tail=q.slice(last.index+last[0].length).replace(/^[\s.;]+/,"");
+  return `${intro}<table class="bc"><tr><th>Ход</th><th>🐂 быки</th><th>🐄 коровы</th></tr>${mv.map(m=>`<tr><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td></tr>`).join("")}</table>${tail}`;
+}
 function renderTask(bk, st, idx, b){
   const t = byId[st.tasks[idx]], wrong = st.wrong[idx];
   const dots = st.solved.map((v,j)=>`<i class="${v?"done":j===idx?"cur":""} ${st.path}"></i>`).join("");
@@ -295,7 +302,7 @@ function renderTask(bk, st, idx, b){
       <div class="rules-row"><span class="rb bull">🐂 бык</span><span>цифра есть в числе и стоит <b>на своём месте</b></span></div>
       <div class="rules-row"><span class="rb cow">🐄 корова</span><span>цифра есть в числе, но <b>на другом месте</b></span></div>
       <div class="rules-ex">Загадано <code>482</code>, ход <code>418</code> → 1 бык (4) и 1 корова (8)</div></div>` : ""}
-    <div class="task-q">${t.q}</div>
+    <div class="task-q">${bcTable(t.q)}</div>
     <div class="answer-row">
       <input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
         inputmode="${t.n?"decimal":"text"}" placeholder="${t.n?"Ответ — число":"Ответ — одно слово"}" aria-label="Ответ">
