@@ -116,6 +116,34 @@ body.picking #map{cursor:crosshair}
 .gl-speed button+button{border-left:1px solid var(--border)}
 .gl-speed button.on{background:var(--accent-soft);color:var(--navy)}
 @media (max-width:860px){ .gl-long{display:none} .gl-race{flex-wrap:wrap;row-gap:6px} .gl-race .btn{flex:1 1 0;min-width:0} .gl-speed button{min-height:48px;min-width:44px;padding:0 8px} #raceOut{flex-basis:100%} }
+.gl-tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:5px;margin:0 0 16px;box-shadow:var(--shadow)}
+.gl-tabs button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:.95em;min-height:44px;border-radius:12px;cursor:pointer}
+.gl-tabs button.on{background:var(--accent-soft);color:var(--navy)}
+:root{--g3-blue:#2b619a;--g3-blue-soft:rgba(43,97,154,.14);--g3-teal:#1f9e97;--g3-teal-soft:rgba(31,158,151,.18);--g3-orange:#d9692a;--g3-orange-soft:rgba(217,105,42,.16)}
+:root[data-theme="dark"]{--g3-blue:#7fb2ea;--g3-blue-soft:rgba(127,178,234,.16);--g3-teal:#45d0c6;--g3-orange:#f09a5f}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--g3-blue:#7fb2ea;--g3-blue-soft:rgba(127,178,234,.16);--g3-teal:#45d0c6;--g3-orange:#f09a5f} }
+.g3-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+@media (max-width:980px){.g3-grid{grid-template-columns:minmax(0,1fr)}}
+.g3{margin:0;display:flex;flex-direction:column;border-top-width:5px}
+.g3-blue{border-top-color:var(--g3-blue)} .g3-teal{border-top-color:var(--g3-teal)} .g3-orange{border-top-color:var(--g3-orange)}
+.g3-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-bottom:6px;position:relative;padding-right:44px}
+.g3-tag{font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:.88em}
+.g3-blue .g3-tag{color:var(--g3-blue)} .g3-teal .g3-tag{color:var(--g3-teal)} .g3-orange .g3-tag{color:var(--g3-orange)}
+.g3-head small{color:var(--muted);font-size:.8em;flex-basis:100%}
+.g3-reset{position:absolute;right:0;top:0;width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:1.05em;cursor:pointer}
+.g3-svg{display:block;width:100%;max-width:380px;margin:4px auto;height:auto;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+
+.g3-svg .g3-gl{stroke:var(--border);stroke-width:.8}
+.g3-sea{fill:var(--accent-soft)} .g3-grat{fill:none;stroke:var(--border);stroke-width:1} .g3-rim{fill:none;stroke:var(--gl-coast);stroke-width:1.4}
+.g3-tri{stroke-width:4;stroke-linejoin:round}
+.g3-v{stroke:var(--card);stroke-width:3;cursor:grab}
+.g3-ang{font-weight:900;font-size:17px;paint-order:stroke;stroke:var(--card);stroke-width:4px;pointer-events:none}
+.g3-out{margin-top:4px}
+.g3-sum{font-size:1.05em} .g3-sum b{font-size:1.6em;letter-spacing:-.01em}
+.g3-blue .g3-sum b{color:var(--g3-blue)} .g3-teal .g3-sum b{color:var(--g3-teal)} .g3-orange .g3-sum b{color:var(--g3-orange)}
+.g3-extra{color:var(--muted);font-size:.9em;line-height:1.4;margin-top:2px}
+.g3-tip{margin-top:auto;padding-top:10px;color:var(--muted);font-size:.82em;line-height:1.4}
+body.tab-geom .gl-race{display:none}
 </style>
 </head>
 <body>
@@ -129,6 +157,12 @@ body.picking #map{cursor:crosshair}
     </div>
   </header>
 
+  <nav class="gl-tabs" role="tablist">
+    <button type="button" role="tab" data-tab="map" class="on" aria-selected="true">🌍 Карта и глобус</button>
+    <button type="button" role="tab" data-tab="geom" aria-selected="false">🔺 Три геометрии</button>
+  </nav>
+
+  <section id="tabMap">
   <div class="card gl-hero">
     <span class="kicker">Геометрия на шаре</span>
     <h1>Где на самом деле <span class="hl">короче</span>?</h1>
@@ -170,6 +204,39 @@ body.picking #map{cursor:crosshair}
   </div>
 
   <div class="gl-why"><button class="linkbtn" id="whyBtn" type="button">Почему так получается? ›</button></div>
+  </section>
+
+  <section id="tabGeom" hidden>
+    <div class="card gl-hero">
+      <span class="kicker">Три геометрии</span>
+      <h1>Сколько градусов в <span class="hl">треугольнике</span>?</h1>
+      <p class="muted">В школе отвечают «180». Но это верно только на плоскости. Потяни вершины пальцем — и посмотри, что происходит на шаре и на плоскости Лобачевского.</p>
+    </div>
+    <div class="g3-grid">
+      <div class="card compact g3 g3-blue">
+        <div class="g3-head"><span class="g3-tag">Плоскость</span><small>Евклид, III в. до н. э.</small><button class="g3-reset" type="button" data-g3reset="plane" aria-label="Вернуть как было">⟲</button></div>
+        <svg id="g3Plane" class="g3-svg" role="img" aria-label="Треугольник на плоскости"></svg>
+        <div class="g3-out" id="g3PlaneOut"><div class="g3-sum">Сумма углов: <b>—</b></div><div class="g3-extra"></div></div>
+      </div>
+      <div class="card compact g3 g3-teal">
+        <div class="g3-head"><span class="g3-tag">Сфера</span><small>Бернхард Риман, 1854</small><button class="g3-reset" type="button" data-g3reset="sphere" aria-label="Вернуть как было">⟲</button></div>
+        <svg id="g3Sphere" class="g3-svg" role="img" aria-label="Треугольник на шаре"></svg>
+        <div class="g3-out" id="g3SphereOut"><div class="g3-sum">Сумма углов: <b>—</b></div><div class="g3-extra"></div></div>
+        <div class="g3-tip">Тяни вершины, а за пустое место — крути шар</div>
+      </div>
+      <div class="card compact g3 g3-orange">
+        <div class="g3-head"><span class="g3-tag">Плоскость Лобачевского</span><small>Николай Лобачевский, 1826</small><button class="g3-reset" type="button" data-g3reset="hyper" aria-label="Вернуть как было">⟲</button></div>
+        <svg id="g3Hyper" class="g3-svg" role="img" aria-label="Треугольник на плоскости Лобачевского"></svg>
+        <div class="g3-out" id="g3HyperOut"><div class="g3-sum">Сумма углов: <b>—</b></div><div class="g3-extra"></div></div>
+        <div class="g3-tip">Это «карта» бесконечной плоскости в круге (модель Пуанкаре): край круга — бесконечность, а прямые — дуги, перпендикулярные краю. Седло (чипсина Pringles) — кусочек такой плоскости.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Что общего с самолётами?</h2>
+      <p>Земля — шар, поэтому навигаторы и пилоты считают по геометрии сферы: кратчайший путь — дуга большого круга, а углы треугольника из таких дуг в сумме больше 180°. Посмотри на вкладке <button class="linkbtn" type="button" data-tab-go="map">«Карта и глобус»</button>.</p>
+    </div>
+  </section>
+
 </div>
 
 <div class="scrim hidden" id="scrim"></div>
@@ -182,6 +249,7 @@ body.picking #map{cursor:crosshair}
 <script src="js/vendor/d3-array.min.js"></script>
 <script src="js/vendor/d3-geo.min.js"></script>
 <script src="js/vendor/topojson-client.min.js"></script>
+<script src="js/geom.js?v=1"></script>
 <script>
 (() => {
 const R_EARTH = 6371, SPEED = 850;
@@ -624,6 +692,17 @@ menuBtn.onclick=()=>{ let first=false; try{ first=!localStorage.getItem("imi_glo
 document.getElementById("menuClose").onclick=()=>{ closeMenu(); menuBtn.focus(); };
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMenu(); });
 
+/* ---- вкладки ---- */
+function showTab(t){
+  const geomOn=t==="geom";
+  document.getElementById("tabMap").hidden=geomOn; document.getElementById("tabGeom").hidden=!geomOn;
+  document.body.classList.toggle("tab-geom",geomOn);
+  document.querySelectorAll(".gl-tabs button").forEach(b=>{ const on=b.dataset.tab===t; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); });
+  if(geomOn && window.initGeom) initGeom(); else draw();
+  try{ history.replaceState(null,"",location.pathname+location.search+(geomOn?"#geom":"")); }catch(e){}
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ showTab(b.dataset.tab); window.scrollTo({top:0,behavior:"smooth"}); });
+document.querySelectorAll("[data-tab-go]").forEach(b=>b.onclick=()=>{ showTab(b.dataset.tabGo); window.scrollTo({top:0,behavior:"smooth"}); });
 /* ---- старт ---- */
 build(mapSvg,M,false); build(globeSvg,G,true);
 { // ссылка на свой маршрут: ?a=lon,lat&b=lon,lat
@@ -631,6 +710,7 @@ build(mapSvg,M,false); build(globeSvg,G,true);
   if(pa.length===2&&pb.length===2&&[...pa,...pb].every(isFinite)){ const na=nearestPlace(pa[0],pa[1],350), nb=nearestPlace(pb[0],pb[1],350); A=[na?na[0]:"Старт",pa[0],pa[1]]; B=[nb?nb[0]:"Финиш",pb[0],pb[1]]; mark(own); }
 }
 setRoute(A,B);
+if(location.hash==="#geom") showTab("geom");
 Promise.all([fetch("data/land-110m.json").then(r=>r.json()), fetch("data/countries-110m.json").then(r=>r.json())]).then(([l,c])=>{
   land=topojson.feature(l,l.objects.land);
   borders=topojson.mesh(c,c.objects.countries,(a,b)=>a!==b);
