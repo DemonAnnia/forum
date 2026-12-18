@@ -144,6 +144,11 @@ body.picking #map{cursor:crosshair}
 .g3-extra{color:var(--muted);font-size:.9em;line-height:1.4;margin-top:2px}
 .g3-tip{margin-top:auto;padding-top:10px;color:var(--muted);font-size:.82em;line-height:1.4}
 body.tab-geom .gl-race{display:none}
+.g3-fig{display:flex;align-items:center;gap:12px;margin:2px 0 6px}
+.g3-fig img{width:120px;height:auto;flex:none}
+.g3-fig p{margin:0;font-size:.9em;line-height:1.4}
+.g3-lead{margin:4px 0 0;font-size:.9em;line-height:1.4;color:var(--muted)}
+.g3-sun{pointer-events:none}
 .g3-tile{fill:var(--g3-orange);opacity:.13}
 .g3-tileln{fill:none;stroke:var(--g3-orange);stroke-opacity:.35;stroke-width:.8}
 .g3-ghost{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:5 5;opacity:.8}
@@ -222,27 +227,32 @@ body.tab-geom .gl-race{display:none}
     <div class="g3-grid">
       <div class="card compact g3 g3-blue">
         <div class="g3-head"><span class="g3-tag">Плоскость</span><small>Евклид, III в. до н. э.</small><button class="g3-reset" type="button" data-g3reset="plane" aria-label="Вернуть как было">⟲</button></div>
+        <div class="g3-fig"><img src="img/fig-plane.webp" alt="" width="240" height="160" loading="lazy"><p>Как лист бумаги или стол.</p></div>
+        <p class="g3-lead">Нарисуй на нём треугольник и потяни вершины:</p>
         <svg id="g3Plane" class="g3-svg" role="img" aria-label="Треугольник на плоскости"></svg>
         <div class="g3-out" id="g3PlaneOut"><div class="g3-sum">Сумма углов: <b>—</b></div><div class="g3-extra"></div></div>
       </div>
       <div class="card compact g3 g3-teal">
         <div class="g3-head"><span class="g3-tag">Сфера</span><small>Бернхард Риман, 1854</small><button class="g3-reset" type="button" data-g3reset="sphere" aria-label="Вернуть как было">⟲</button></div>
+        <div class="g3-fig"><img src="img/fig-sphere.webp" alt="" width="240" height="160" loading="lazy"><p>Как мяч или Земля. Это объёмный шар.</p></div>
+        <p class="g3-lead">Покрути шар и потяни вершины:</p>
         <svg id="g3Sphere" class="g3-svg" role="img" aria-label="Треугольник на шаре"></svg>
         <div class="g3-out" id="g3SphereOut"><div class="g3-sum">Сумма углов: <b>—</b></div><div class="g3-extra"></div></div>
-        <div class="g3-tip">Тяни вершины, а за пустое место — крути шар</div>
+        
       </div>
       <div class="card compact g3 g3-orange">
         <div class="g3-head"><span class="g3-tag">Плоскость Лобачевского</span><small>Николай Лобачевский, 1826</small><button class="g3-reset" type="button" data-g3reset="hyper" aria-label="Вернуть как было">⟲</button></div>
+        <div class="g3-fig"><img src="img/fig-saddle.webp" alt="" width="240" height="160" loading="lazy"><p>Похожа на седло или чипсину Pringles: в одну сторону поверхность изгибается вверх, в другую — вниз.</p></div>
+        <p class="g3-lead">Седло неудобно рисовать целиком, поэтому математики рисуют такую поверхность <b>плоской картой в круге</b>. Это не шар! Потяни вершины:</p>
         <svg id="g3Hyper" class="g3-svg" role="img" aria-label="Треугольник на плоскости Лобачевского"></svg>
         <div class="g3-out" id="g3HyperOut"><div class="g3-sum">Сумма углов: <b>—</b></div><div class="g3-extra"></div></div>
         <details class="g3-how" open>
-          <summary>Как понять эту картинку?</summary>
+          <summary>Как читать эту карту?</summary>
           <ol>
-            <li><b>Это вся бесконечная плоскость, сжатая в круг.</b> Чем ближе к краю, тем мельче всё нарисовано. Дойти до края нельзя: он бесконечно далеко.</li>
-            <li><b>Все треугольнички мозаики на самом деле одинаковые</b> — у края они только нарисованы мельче. Посчитай: в центре их сходится <b>7</b>. На обычной плоскости таких помещается только 6 (6 × 60° = 360°), значит здесь каждый угол меньше 60°.</li>
-            <li><b>Прямые здесь выглядят как дуги.</b> Растяни треугольник побольше: серый пунктир — «обычный» треугольник через те же точки. Стороны Лобачевского прогибаются внутрь, поэтому углы острее.</li>
+            <li><b>Это вся бесконечная поверхность, нарисованная в круге.</b> Чем ближе к краю, тем мельче всё нарисовано. Край круга бесконечно далеко, до него не дойти.</li>
+            <li><b>Все треугольнички мозаики на самом деле одинаковые</b>, просто у края они нарисованы мельче. Посчитай: в центре их сходится <b>7</b>. На обычной плоскости таких помещается только 6 (6 × 60° = 360°), значит здесь каждый угол меньше 60°.</li>
+            <li><b>Прямые здесь выглядят как дуги.</b> Растяни треугольник: серый пунктир — «обычный» треугольник через те же точки. Стороны прогибаются внутрь, поэтому углы острее.</li>
           </ol>
-          <p>Похожая форма в жизни — седло или чипсина Pringles.</p>
         </details>
       </div>
     </div>
@@ -264,7 +274,7 @@ body.tab-geom .gl-race{display:none}
 <script src="js/vendor/d3-array.min.js"></script>
 <script src="js/vendor/d3-geo.min.js"></script>
 <script src="js/vendor/topojson-client.min.js"></script>
-<script src="js/geom.js?v=1"></script>
+<script src="js/geom.js?v=2"></script>
 <script>
 (() => {
 const R_EARTH = 6371, SPEED = 850;

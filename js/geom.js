@@ -59,6 +59,8 @@ function sphere() {
   const path = d3.geoPath(proj), grat = d3.geoGraticule10();
   const START = [[-45, 0], [45, 0], [0, 90]];
   let V = START.map(v => v.slice()), rot = [0, -38, 0];
+  const defs = el("defs", {}, svg), rg = el("radialGradient", { id: "g3shade", cx: "38%", cy: "32%", r: "72%" }, defs);
+  [["0", "#fff", .55], [".45", "#fff", 0], [".8", "#0b2540", .12], ["1", "#0b2540", .32]].forEach(([o, c, a]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": a }, rg));
   const g = el("g", {}, svg);
   const vec = ([lo, la]) => { lo /= deg; la /= deg; return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; };
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -73,6 +75,7 @@ function sphere() {
     const poly = { type: "Polygon", coordinates: [ring] };
     const P2 = d3.geoArea(poly) > 2 * Math.PI ? { type: "Polygon", coordinates: [ring.slice().reverse()] } : poly;
     el("path", { d: path(P2) || "", class: "g3-tri", fill: "var(--g3-teal-soft)", stroke: col }, g);
+    el("path", { d: path({ type: "Sphere" }), class: "g3-sun", fill: "url(#g3shade)" }, g);
     el("path", { d: path({ type: "Sphere" }), class: "g3-rim" }, g);
     const U = V.map(vec);
     const ang = U.map((a, i) => Math.acos(Math.max(-1, Math.min(1, dot(tang(a, U[(i + 1) % 3]), tang(a, U[(i + 2) % 3]))))) * deg);
@@ -124,10 +127,10 @@ function hyper() {
     g.innerHTML = "";
     el("circle", { cx: C, cy: C, r: R, class: "g3-sea" }, g);
     if (!tiles) tiles = mosaic();
-    el("path", { d: tiles[1], class: "g3-tile" }, g);
-    el("path", { d: tiles[0] + tiles[1], class: "g3-tileln" }, g);
+    el("path", { d: tiles[1], class: "g3-tile", fill: "var(--g3-orange)", opacity: .13 }, g);
+    el("path", { d: tiles[0] + tiles[1], class: "g3-tileln", fill: "none" }, g);
     const E = Z.map(toS);                                         // «обычный» треугольник через те же точки — для сравнения
-    el("path", { d: "M" + E.map(p => p.join(",")).join("L") + "Z", class: "g3-ghost" }, g);
+    el("path", { d: "M" + E.map(p => p.join(",")).join("L") + "Z", class: "g3-ghost", fill: "none" }, g);
     const A = toS(Z[0]);
     el("path", { d: `M${A[0]},${A[1]}${seg(Z[0], Z[1])}${seg(Z[1], Z[2])}${seg(Z[2], Z[0])}Z`, class: "g3-tri", fill: "var(--g3-orange-soft)", stroke: col }, g);
     el("circle", { cx: C, cy: C, r: R, class: "g3-rim" }, g);
