@@ -18,7 +18,7 @@
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo-imi.webp">
-<link rel="stylesheet" href="css/style.css?v=48">
+<link rel="stylesheet" href="css/style.css?v=49">
 <script>
 try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}
 </script>
@@ -177,12 +177,13 @@ body.tab-geom .gl-race{display:none}
 .g3-how summary{cursor:pointer;font-weight:800;color:var(--g3-orange);min-height:32px;display:flex;align-items:center}
 .g3-how ol{margin:4px 0 6px;padding-left:1.2em}.g3-how li{margin:0 0 6px}.g3-how p{margin:0;color:var(--muted)}
 
+html.kiosk [data-tab-go]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <button class="icon-btn burger" id="menuBtn" aria-label="Меню" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+    <button class="icon-btn burger kiosk-hide" id="menuBtn" aria-label="Меню" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
     <div class="brand">
       <div class="chip"><img src="img/logo-imi.webp" alt="Логотип ИМИ"></div>
       <div class="chip"><img src="img/logo-mpgu.webp" alt="Логотип МПГУ"></div>
@@ -190,7 +191,7 @@ body.tab-geom .gl-race{display:none}
     </div>
   </header>
 
-  <nav class="gl-tabs" role="tablist">
+  <nav class="gl-tabs kiosk-hide" role="tablist">
     <button type="button" role="tab" data-tab="map" class="on" aria-selected="true"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg></span><span class="tt"><b>Карта и глобус</b><small>как летают самолёты</small></span></button>
     <button type="button" role="tab" data-tab="geom" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 4 21 19.5H3Z"/></svg></span><span class="tt"><b>Три геометрии</b><small>плоскость, шар, седло</small></span></button>
   </nav>
@@ -291,7 +292,7 @@ body.tab-geom .gl-race{display:none}
     </div>
   </section>
 
-  <div class="card gl-more">
+  <div class="card gl-more kiosk-hide">
     <h2>Ещё на станции ИМИ</h2>
     <div class="gl-more-row">
       <a class="gl-mt st-other" href="#" data-other-tab><span class="st-ic st-geom" id="moreIc"></span><span class="st-tx"><b id="moreT">Три геометрии</b><small id="moreS">плоскость, шар, седло</small></span></a>
@@ -307,8 +308,9 @@ body.tab-geom .gl-race{display:none}
   <div class="drawer-head"><button class="icon-btn" id="menuClose" aria-label="Закрыть меню">✕</button></div>
   <div id="drawerBody"></div>
 </aside>
-<script src="js/config.js?v=48"></script>
-<script src="js/station.js?v=48"></script>
+<script src="js/kiosk.js?v=49" data-idle="90"></script>
+<script src="js/config.js?v=49"></script>
+<script src="js/station.js?v=49"></script>
 <script src="data/cities.js?v=2"></script>
 <script src="js/vendor/d3-array.min.js"></script>
 <script src="js/vendor/d3-geo.min.js"></script>
@@ -767,7 +769,7 @@ function showTab(t){
   const geomOn=t==="geom";
   document.getElementById("tabMap").hidden=geomOn; document.getElementById("tabGeom").hidden=!geomOn;
   document.body.classList.toggle("tab-geom",geomOn);
-  document.querySelector(".gl-tabs").classList.toggle("geom",geomOn); if(typeof moreUpdate==="function") moreUpdate(geomOn); document.querySelectorAll(".gl-tabs button").forEach(b=>{ const on=b.dataset.tab===t; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); });
+  document.querySelector(".gl-tabs").classList.toggle("geom",geomOn); { const bt=document.querySelector(".brand-text"); if(bt&&bt.firstChild) bt.firstChild.nodeValue=geomOn?"Три геометрии":"Карта и глобус"; } if(typeof moreUpdate==="function") moreUpdate(geomOn); document.querySelectorAll(".gl-tabs button").forEach(b=>{ const on=b.dataset.tab===t; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); });
   if(geomOn && window.initGeom) initGeom(); else draw();
   try{ history.replaceState(null,"",location.pathname+location.search+(geomOn?"#geom":"")); }catch(e){}
 }
