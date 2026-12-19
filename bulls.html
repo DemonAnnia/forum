@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="ИМИ МПГУ">
 <meta property="og:locale" content="ru_RU">
 <link rel="icon" href="img/logo-imi.webp">
-<link rel="stylesheet" href="css/style.css?v=51">
+<link rel="stylesheet" href="css/style.css?v=52">
 <script>
 try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}
 </script>
@@ -47,6 +47,7 @@ try{const t=localStorage.getItem("imi_quest_theme");if(t==="dark"||t==="light")d
 .bc-msg.bad{background:var(--bad)}
 .bc-keys{display:grid;grid-template-columns:repeat(3,auto);gap:6px 14px;justify-content:center;font-size:.86em;color:var(--muted)}
 .bc-keys span{white-space:nowrap}
+@media (max-width:520px){.bc-keys{grid-template-columns:repeat(2,minmax(0,auto));gap:6px 18px;max-width:100%;justify-content:start}}
 .bc-keys b{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:21px;border-radius:6px;background:var(--bc-red);color:#fff;font-size:.9em;margin-right:4px}
 .bc-side{display:flex;flex-direction:column;gap:16px}
 .bc-hwrap{max-height:min(46vh,420px);overflow:auto}
@@ -125,8 +126,8 @@ table.bc-h{width:100%;border-collapse:separate;border-spacing:0;font-variant-num
   <div id="drawerBody"></div>
 </aside>
 
-<script src="js/config.js?v=51"></script>
-<script src="js/station.js?v=51"></script>
+<script src="js/config.js?v=52"></script>
+<script src="js/station.js?v=52"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
