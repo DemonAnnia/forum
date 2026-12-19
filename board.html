@@ -66,9 +66,9 @@ ol{list-style:none;margin:0;padding:0}
   </section>
 </div>
 <div class="foot"><span id="foot">Обновляется автоматически</span><span>Данные участников удаляются после форума (20.12.2026)</span></div>
-<script src="js/kiosk.js?v=49"></script>
-<script src="js/schools.js"></script>
-<script src="js/config.js"></script>
+<script src="js/kiosk.js?v=50"></script>
+<script src="js/schools.js?v=50"></script>
+<script src="js/config.js?v=50"></script>
 <script>
 const ME=new URLSearchParams(location.search).get("me")||"";
 const ADMIN=new URLSearchParams(location.search).get("admin")||"";
@@ -89,10 +89,10 @@ async function load(){
   try{
     const d=await (await fetch(CONFIG.rankUrl+"?board=1&t="+Date.now())).json();
     document.getElementById("total").textContent=d.total; document.getElementById("hard").textContent=d.hard;
-    if(d.top.length) document.getElementById("top").innerHTML=d.top.map((r,i)=>`<li${r.id&&r.id===ME?' class="me"':""}><span class="n">${i+1}</span><img class="a" src="${ava(r.ava)}" alt=""><span class="nm"><b>${esc(r.name)}</b>${r.school?`<span class="sch">🏫 ${esc(r.school)}</span>`:""}</span><span class="dots">${r.paths.split(",").map(p=>`<i class="${esc(p)}"></i>`).join("")}</span><span class="t">${mmss(r.sec)}</span>${ADMIN?`<button class="x" title="Скрыть" onclick='hideRow(${JSON.stringify(r.id)},${JSON.stringify(r.name)})'>✕</button>`:""}</li>`).join("");
-    document.getElementById("last").innerHTML=d.last.map(r=>`${ADMIN?`<span class="lx"><img src="${ava(r.ava)}" alt="" title="${esc(r.name)}"><button class="x" title="Скрыть ${esc(r.name)}" onclick='hideRow(${JSON.stringify(r.id)},${JSON.stringify(r.name)})'>✕</button></span>`:`<img src="${ava(r.ava)}" alt="${esc(r.name)}" title="${esc(r.name)}${r.school?" · "+esc(r.school):""}">`}`).join("");
+    if(d.top.length) document.getElementById("top").innerHTML=d.top.map((r,i)=>`<li${r.id&&r.id===ME?' class="me"':""}><span class="n">${i+1}</span><img class="a" src="${ava(r.ava)}" alt=""><span class="nm"><b>${esc(r.name)}</b>${r.school?`<span class="sch">🏫 ${esc(fixSchool(r.school))}</span>`:""}</span><span class="dots">${r.paths.split(",").map(p=>`<i class="${esc(p)}"></i>`).join("")}</span><span class="t">${mmss(r.sec)}</span>${ADMIN?`<button class="x" title="Скрыть" onclick='hideRow(${JSON.stringify(r.id)},${JSON.stringify(r.name)})'>✕</button>`:""}</li>`).join("");
+    document.getElementById("last").innerHTML=d.last.map(r=>`${ADMIN?`<span class="lx"><img src="${ava(r.ava)}" alt="" title="${esc(r.name)}"><button class="x" title="Скрыть ${esc(r.name)}" onclick='hideRow(${JSON.stringify(r.id)},${JSON.stringify(r.name)})'>✕</button></span>`:`<img src="${ava(r.ava)}" alt="${esc(r.name)}" title="${esc(r.name)}${r.school?" · "+esc(fixSchool(r.school)):""}">`}`).join("");
     const meEl=document.querySelector("#top li.me"); if(meEl && !window.__meShown){ window.__meShown=1; hold=Date.now()+15000; meEl.scrollIntoView({block:"center"}); }
-    if(d.schools&&d.schools.length) document.getElementById("schools").innerHTML=d.schools.slice(0,4).map(x=>`<li><span class="sn">🏫 ${esc(x.school)}</span><span class="c">${x.n}</span></li>`).join("");
+    if(d.schools&&d.schools.length){ const m=new Map(); d.schools.forEach(x=>{ const k=fixSchool(x.school); m.set(k,(m.get(k)||0)+(+x.n||0)); }); d.schools=[...m].map(([school,n])=>({school,n})).sort((a,b)=>b.n-a.n); } if(d.schools&&d.schools.length) document.getElementById("schools").innerHTML=d.schools.slice(0,4).map(x=>`<li><span class="sn">🏫 ${esc(x.school)}</span><span class="c">${x.n}</span></li>`).join("");
     f.textContent="Обновлено в "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
   }catch(e){ f.textContent="Нет связи с таблицей — пробую снова…"; }
 }

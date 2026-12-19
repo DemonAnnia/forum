@@ -2,7 +2,7 @@
    Настройки квеста ИМИ МПГУ — всё, что можно менять без программирования
    ============================================================ */
 /* Номер версии — виден внизу меню. Менять при каждом обновлении вместе с CACHE в sw.js */
-const VERSION = "v49 · 19.12";
+const VERSION = "v50 · 19.12";
 
 const CONFIG = {
   // ссылки на финальном экране (первая — главная, выделена)
@@ -68,6 +68,7 @@ function normSchool(raw){
   const list = (typeof SCHOOLS!=="undefined") ? SCHOOLS : [];
   const k=schKey(s), exact=list.find(x=>schKey(x)===k); if(exact) return exact;
   const low=s.toLowerCase().replace(/ё/g,"е"), n=schNum(s);
+  if(/самбо|sambo/.test(low)) return "ЦСО «Самбо-70»";   // Центр спорта и образования «Самбо-70» (Департамент спорта, нет в списке ДОНМ)
   if(n){
     const typed=/лице/.test(low)?"Лицей":/гимназ/.test(low)?"Гимназия":/колледж/.test(low)?"Колледж":/(центр образования|\bцо\b)/.test(low)?"Центр образования":"";
     // в списке Москвы есть школа с этим номером — берём её официальное название
@@ -76,6 +77,7 @@ function normSchool(raw){
   }
   return s.charAt(0).toUpperCase()+s.slice(1);
 }
+const fixSchool = s => (s==="Школа № 70" ? "ЦСО «Самбо-70»" : s);   // «Самбо 70» до 19.12 записывалось как «Школа № 70»
 function suggestSchools(q, max=6){
   const list=(typeof SCHOOLS!=="undefined")?SCHOOLS:[]; const k=schKey(q); if(!k) return [];
   const n=(k.match(/\d+/)||[])[0], words=k.replace(/\d+/g," ").split(" ").filter(w=>w.length>1 && !/^(школа|шк|№|n|лицей|гимназия|колледж)$/.test(w));
